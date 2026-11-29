@@ -129,7 +129,7 @@ suspend fun sourceSets(engine: Engine): SourceSets {
 
     val assetBlock = engine.asset.defaultApplyAsset(asset)
         ?: error("Expected the image asset to create a block.")
-    val assetFill = engine.block.getFill(assetBlock)
+    val assetFill = checkNotNull(engine.block.getFill(assetBlock))
     val assetSourceSet = engine.block.getSourceSet(
         block = assetFill,
         property = "fill/image/sourceSet",

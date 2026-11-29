@@ -20,7 +20,7 @@ suspend fun createSceneFromImageURL(engine: Engine) {
     check(pageHeight > 0F)
 
     // highlight-android-inspect-page-fill
-    val pageFill = engine.block.getFill(page)
+    val pageFill = checkNotNull(engine.block.getFill(page))
     val imageFillType = engine.block.getType(pageFill)
     // highlight-android-inspect-page-fill
 

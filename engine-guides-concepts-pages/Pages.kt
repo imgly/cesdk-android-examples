@@ -12,11 +12,10 @@ suspend fun pages(engine: Engine): PagesGuideSummary = withContext(engine.dispat
     // Create a scene with VerticalStack layout for multi-page designs.
     val scene = engine.scene.create(sceneLayout = SceneLayout.VERTICAL_STACK)
 
-    val stack = engine.block.findByType(DesignBlockType.Stack).first()
-    engine.block.setFloat(block = stack, property = "stack/spacing", value = 20F)
+    engine.block.setFloat(block = scene, property = "scene/pageSpacing", value = 20F)
     engine.block.setBoolean(
-        block = stack,
-        property = "stack/spacingInScreenspace",
+        block = scene,
+        property = "scene/pageSpacingInScreenspace",
         value = true,
     )
     // highlight-android-pages-create-scene
@@ -39,12 +38,12 @@ suspend fun pages(engine: Engine): PagesGuideSummary = withContext(engine.dispat
     val firstPage = engine.block.create(DesignBlockType.Page)
     engine.block.setWidth(block = firstPage, value = 800F)
     engine.block.setHeight(block = firstPage, value = 600F)
-    engine.block.appendChild(parent = stack, child = firstPage)
+    engine.block.appendChild(parent = scene, child = firstPage)
 
     val secondPage = engine.block.create(DesignBlockType.Page)
     engine.block.setWidth(block = secondPage, value = 800F)
     engine.block.setHeight(block = secondPage, value = 600F)
-    engine.block.appendChild(parent = stack, child = secondPage)
+    engine.block.appendChild(parent = scene, child = secondPage)
     // highlight-android-pages-create-pages
 
     // highlight-android-pages-add-content

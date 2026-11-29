@@ -1,11 +1,28 @@
 import ly.img.engine.BooleanOperation
 import ly.img.engine.Color
+import ly.img.engine.CombineOptions
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
 import ly.img.engine.FillType
 import ly.img.engine.ShapeType
+import ly.img.engine.SizeMode
 
-suspend fun combineShapes(engine: Engine) {
+data class BoolOps(
+    val mergeShapeType: String,
+    val modeAfterCombine: String,
+    val widthModeAfterCombine: SizeMode,
+    val heightModeAfterCombine: SizeMode,
+    val partsAfterCombine: Int,
+    val addedParts: Int,
+    val partsAfterAdd: Int,
+    val releasedBlocks: Int,
+    val partsAfterRelease: Int,
+    val isCombinationAfterFlatten: Boolean,
+    val shapeTypeAfterFlatten: String,
+    val convertedType: String,
+)
+
+suspend fun combineShapes(engine: Engine): BoolOps {
     val scene = engine.scene.create()
 
     val page = engine.block.create(DesignBlockType.Page)
@@ -180,4 +197,147 @@ suspend fun combineShapes(engine: Engine) {
     )
     // highlight-android-combine-xor
     check(engine.block.isValid(xorResult))
+
+    // The second page holds the Merge and the editable combination
+    val secondPage = engine.block.create(DesignBlockType.Page)
+    engine.block.setWidth(secondPage, value = 800F)
+    engine.block.setHeight(secondPage, value = 600F)
+    engine.block.appendChild(parent = scene, child = secondPage)
+
+    val mergeCircle1 = engine.block.create(DesignBlockType.Graphic)
+    engine.block.setShape(mergeCircle1, shape = engine.block.createShape(ShapeType.Ellipse))
+    engine.block.setFill(mergeCircle1, fill = engine.block.createFill(FillType.Color))
+    engine.block.setFillSolidColor(
+        block = mergeCircle1,
+        color = Color.fromRGBA(r = 0.4F, g = 0.4F, b = 1F, a = 1F),
+    )
+    engine.block.setPositionX(mergeCircle1, value = 90F)
+    engine.block.setPositionY(mergeCircle1, value = 70F)
+    engine.block.setWidth(mergeCircle1, value = 150F)
+    engine.block.setHeight(mergeCircle1, value = 150F)
+    engine.block.appendChild(parent = secondPage, child = mergeCircle1)
+
+    val mergeCircle2 = engine.block.create(DesignBlockType.Graphic)
+    engine.block.setShape(mergeCircle2, shape = engine.block.createShape(ShapeType.Ellipse))
+    engine.block.setFill(mergeCircle2, fill = engine.block.createFill(FillType.Color))
+    engine.block.setFillSolidColor(
+        block = mergeCircle2,
+        color = Color.fromRGBA(r = 0.4F, g = 0.4F, b = 1F, a = 1F),
+    )
+    engine.block.setPositionX(mergeCircle2, value = 180F)
+    engine.block.setPositionY(mergeCircle2, value = 70F)
+    engine.block.setWidth(mergeCircle2, value = 150F)
+    engine.block.setHeight(mergeCircle2, value = 150F)
+    engine.block.appendChild(parent = secondPage, child = mergeCircle2)
+
+    // highlight-android-combine-merge
+    val mergeBlocks = listOf(mergeCircle1, mergeCircle2)
+    check(engine.block.isCombinable(mergeBlocks))
+    val mergeResult = engine.block.combine(
+        blocks = mergeBlocks,
+        op = BooleanOperation.MERGE,
+    )
+    // highlight-android-combine-merge
+    val mergeShapeType = engine.block.getType(requireNotNull(engine.block.getShape(mergeResult)))
+
+    val editableCircle = engine.block.create(DesignBlockType.Graphic)
+    engine.block.setShape(editableCircle, shape = engine.block.createShape(ShapeType.Ellipse))
+    engine.block.setFill(editableCircle, fill = engine.block.createFill(FillType.Color))
+    engine.block.setFillSolidColor(
+        block = editableCircle,
+        color = Color.fromRGBA(r = 1F, g = 0.4F, b = 0.4F, a = 1F),
+    )
+    engine.block.setPositionX(editableCircle, value = 450F)
+    engine.block.setPositionY(editableCircle, value = 70F)
+    engine.block.setWidth(editableCircle, value = 200F)
+    engine.block.setHeight(editableCircle, value = 200F)
+    engine.block.appendChild(parent = secondPage, child = editableCircle)
+
+    val editableSquare = engine.block.create(DesignBlockType.Graphic)
+    engine.block.setShape(editableSquare, shape = engine.block.createShape(ShapeType.Rect))
+    engine.block.setFill(editableSquare, fill = engine.block.createFill(FillType.Color))
+    engine.block.setFillSolidColor(
+        block = editableSquare,
+        color = Color.fromRGBA(r = 0.4F, g = 0.4F, b = 1F, a = 1F),
+    )
+    engine.block.setPositionX(editableSquare, value = 570F)
+    engine.block.setPositionY(editableSquare, value = 190F)
+    engine.block.setWidth(editableSquare, value = 120F)
+    engine.block.setHeight(editableSquare, value = 120F)
+    engine.block.appendChild(parent = secondPage, child = editableSquare)
+
+    // highlight-android-combine-editable
+    val editableBlocks = listOf(editableCircle, editableSquare)
+    check(engine.block.isCombinable(editableBlocks))
+    val combination = engine.block.combine(
+        blocks = editableBlocks,
+        op = BooleanOperation.UNION,
+        options = CombineOptions(editable = true),
+    )
+    check(engine.block.isCombination(combination))
+
+    // One part for each block, bottom first
+    val compound = requireNotNull(engine.block.getShape(combination))
+    val parts = engine.block.getSubshapes(compound)
+    // highlight-android-combine-editable
+    val modeAfterCombine = engine.block.getEnum(block = compound, property = "shape/compound/mode")
+    // highlight-android-fit-frame
+    // SizeMode.AUTO on both axes
+    val widthModeAfterCombine = engine.block.getWidthMode(combination)
+    val heightModeAfterCombine = engine.block.getHeightMode(combination)
+    // highlight-android-fit-frame
+
+    // highlight-android-change-operation
+    // Cut the square out of the circle
+    engine.block.setEnum(block = compound, property = "shape/compound/mode", value = "Subtract")
+    // highlight-android-change-operation
+
+    val dot = engine.block.create(DesignBlockType.Graphic)
+    engine.block.setShape(dot, shape = engine.block.createShape(ShapeType.Ellipse))
+    engine.block.setFill(dot, fill = engine.block.createFill(FillType.Color))
+    engine.block.setPositionX(dot, value = 490F)
+    engine.block.setPositionY(dot, value = 110F)
+    engine.block.setWidth(dot, value = 50F)
+    engine.block.setHeight(dot, value = 50F)
+    engine.block.appendChild(parent = secondPage, child = dot)
+
+    // highlight-android-add-to-combination
+    val addedParts = engine.block.addToCombination(block = combination, blocks = listOf(dot))
+    // highlight-android-add-to-combination
+    val partsAfterAdd = engine.block.getSubshapes(compound).size
+
+    // highlight-android-release-combination
+    val released = engine.block.releaseCombination(block = combination, parts = addedParts)
+    // highlight-android-release-combination
+    val partsAfterRelease = engine.block.getSubshapes(compound).size
+
+    // highlight-android-flatten-combination
+    engine.block.flattenCombination(combination)
+    // highlight-android-flatten-combination
+    val isCombinationAfterFlatten = engine.block.isCombination(combination)
+    val shapeTypeAfterFlatten = engine.block.getType(requireNotNull(engine.block.getShape(combination)))
+
+    // highlight-android-convert-to-shape
+    engine.block.setStrokeEnabled(combination, enabled = true)
+    engine.block.setStrokeWidth(combination, width = 6F)
+    engine.block.setStrokeColor(combination, Color.fromRGBA(r = 0.1F, g = 0.1F, b = 0.1F, a = 1F))
+    check(engine.block.isConvertibleToShape(combination))
+    // The fill and the stroke differ, so the result is a group of two shapes
+    val outlined = engine.block.convertToShape(combination)
+    // highlight-android-convert-to-shape
+
+    return BoolOps(
+        mergeShapeType = mergeShapeType,
+        modeAfterCombine = modeAfterCombine,
+        widthModeAfterCombine = widthModeAfterCombine,
+        heightModeAfterCombine = heightModeAfterCombine,
+        partsAfterCombine = parts.size,
+        addedParts = addedParts.size,
+        partsAfterAdd = partsAfterAdd,
+        releasedBlocks = released.size,
+        partsAfterRelease = partsAfterRelease,
+        isCombinationAfterFlatten = isCombinationAfterFlatten,
+        shapeTypeAfterFlatten = shapeTypeAfterFlatten,
+        convertedType = engine.block.getType(outlined),
+    )
 }

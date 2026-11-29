@@ -1,0 +1,113 @@
+package ly.img.editor.configuration.photobook.callback
+
+import androidx.core.net.toUri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+import ly.img.editor.configuration.photobook.PhotobookConfiguration
+import ly.img.editor.configuration.photobook.model.Photo
+import ly.img.editor.configuration.photobook.model.PhotoPlacement
+import ly.img.editor.configuration.photobook.photo.editingCopiesFolder
+import ly.img.editor.configuration.photobook.photo.makeEditingCopy
+import ly.img.editor.configuration.photobook.scene.BookPhotosSource
+import ly.img.editor.configuration.photobook.scene.autoFillCaptions
+import ly.img.editor.configuration.photobook.scene.autoFillPhotos
+import ly.img.editor.configuration.photobook.scene.loadLayouts
+import ly.img.editor.configuration.photobook.scene.prepareStyleScene
+import ly.img.editor.core.library.data.AssetSourceType
+import ly.img.editor.core.library.data.SystemGalleryAssetSource
+import ly.img.editor.core.library.data.SystemGalleryPermission
+
+/**
+ * Loads the asset sources and the layouts, then loads the style scene of the book and fills it with the
+ * picked photos.
+ */
+suspend fun PhotobookConfiguration.onCreate() {
+    val engine = editorContext.engine
+    // The kit's "Creating" screen shows instead of the editor's spinner.
+    showLoading = false
+    // Press and hold a photo, then drag it onto another photo to swap the two.
+    engine.editor.setSettingBoolean(keypath = "dragToSwapFills/enabled", value = true)
+
+    loadAssetSources()
+    // The book holds the editing copies, which keep the size of their original for the low resolution check.
+    val photos = withEditingCopies(session.photos)
+    photos.forEach { photoSizes[it.uri.toString()] = it.width to it.height }
+    bookPhotos.add(photos.map { it.uri })
+
+    // highlight-starter-kit-on-create-scene
+    engine.scene.loadArchive(content.styleScene(book.format, book.style))
+    engine.prepareStyleScene(book.format)
+    if (session.placement == PhotoPlacement.AutoFill) {
+        engine.autoFillPhotos(photos)
+        if (session.useExamples) engine.autoFillCaptions(book.style.exampleCaptions)
+    }
+    // highlight-starter-kit-on-create-scene
+    // Start the history here, so undo cannot take the book apart.
+    val setupHistory = engine.editor.getActiveHistory()
+    engine.editor.setActiveHistory(engine.editor.createHistory())
+    engine.editor.destroyHistory(setupHistory)
+    engine.editor.addUndoStep()
+}
+
+/**
+ * Replaces each large photo by an editing copy and notes its original in [PhotobookConfiguration.originals].
+ * The copies of the previous book are deleted first, and the copies of this book wait for the delete, so
+ * the delete cannot remove them. A few photos decode at a time, so the decoded camera photos fit in memory.
+ */
+private suspend fun PhotobookConfiguration.withEditingCopies(photos: List<Photo>): List<Photo> {
+    val folder = editingCopiesFolder(editorContext.activity)
+    withContext(Dispatchers.IO) {
+        folder.deleteRecursively()
+        folder.mkdirs()
+    }
+    val decoding = Semaphore(permits = 4)
+    return coroutineScope {
+        photos.map { photo ->
+            async {
+                val copy = decoding.withPermit { makeEditingCopy(editorContext.activity, photo, folder) } ?: return@async photo
+                originals[copy.toString()] = photo.uri.toString()
+                photo.copy(uri = copy)
+            }
+        }.awaitAll()
+    }
+}
+
+private suspend fun PhotobookConfiguration.loadAssetSources() {
+    val engine = editorContext.engine
+    // highlight-starter-kit-on-load-asset-sources
+    coroutineScope {
+        val baseUri = editorContext.baseUri
+        listOf(
+            "ly.img.filter",
+            "ly.img.effect",
+            "ly.img.blur",
+            "ly.img.typeface",
+            "ly.img.crop.presets",
+            "ly.img.text.styles",
+        ).forEach { id ->
+            launch { engine.asset.addLocalSourceFromJSON(contentUri = "$baseUri/$id/content.json".toUri()) }
+        }
+        launch { engine.loadLayouts(content, book.format) }
+    }
+    // highlight-starter-kit-on-load-asset-sources
+
+    if (BookPhotosSource.SOURCE_ID in engine.asset.findAllSources()) {
+        engine.asset.removeSource(BookPhotosSource.SOURCE_ID)
+    }
+    bookPhotos = BookPhotosSource()
+    engine.asset.addSource(bookPhotos)
+
+    // The photo roll: the device gallery, through the system photo picker or the media permission.
+    listOf(AssetSourceType.GalleryAllVisuals, AssetSourceType.GalleryImage).forEach { type ->
+        if (type.sourceId !in engine.asset.findAllSources()) {
+            engine.asset.addSource(SystemGalleryAssetSource(context = engine.applicationContext, type = type))
+        }
+    }
+    SystemGalleryPermission.setMode(systemGalleryConfiguration)
+}

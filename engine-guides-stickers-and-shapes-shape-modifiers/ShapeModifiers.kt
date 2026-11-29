@@ -67,7 +67,7 @@ suspend fun shapeModifiers(engine: Engine): ShapeModifiers {
     val outline = addGraphic(ShapeType.Star, x = 120F, y = 360F, width = 360F, height = 360F, color = orange)
 
     // Modifiers belong to the shape block, not to the graphic block
-    val outlineShape = engine.block.getShape(block = outline)
+    val outlineShape = checkNotNull(engine.block.getShape(block = outline))
     val shapeSupportsModifiers = engine.block.supportsModifiers(block = outlineShape) // true
     val graphicSupportsModifiers = engine.block.supportsModifiers(block = outline) // false
     Log.i(TAG, "shape: $shapeSupportsModifiers, graphic: $graphicSupportsModifiers")
@@ -124,7 +124,7 @@ suspend fun shapeModifiers(engine: Engine): ShapeModifiers {
     engine.block.setFloat(block = repeater, property = "modifier/repeater/endOpacity", value = 0.1F)
     // "Above" draws each copy on top of the copy before it
     engine.block.setEnum(block = repeater, property = "modifier/repeater/composite", value = "Above")
-    engine.block.appendModifier(block = engine.block.getShape(block = bar), modifierBlock = repeater)
+    engine.block.appendModifier(block = checkNotNull(engine.block.getShape(block = bar)), modifierBlock = repeater)
     // highlight-android-repeater
 
     // highlight-android-animate-repeater
@@ -142,7 +142,7 @@ suspend fun shapeModifiers(engine: Engine): ShapeModifiers {
     // highlight-android-order
     val purple = Color.fromRGBA(r = 0.5F, g = 0.2F, b = 0.9F, a = 1F)
     val badge = addGraphic(ShapeType.Rect, x = 1000F, y = 360F, width = 360F, height = 360F, color = purple)
-    val badgeShape = engine.block.getShape(block = badge)
+    val badgeShape = checkNotNull(engine.block.getShape(block = badge))
 
     // Smooth peaks and valleys, 6 per side, 12 units from the path
     val zigzag = engine.block.createModifier(ModifierType.Zigzag)
@@ -160,7 +160,7 @@ suspend fun shapeModifiers(engine: Engine): ShapeModifiers {
     // highlight-android-geometry
     val teal = Color.fromRGBA(r = 0F, g = 0.6F, b = 0.6F, a = 1F)
     val flower = addGraphic(ShapeType.Star, x = 1440F, y = 360F, width = 360F, height = 360F, color = teal)
-    val flowerShape = engine.block.getShape(block = flower)
+    val flowerShape = checkNotNull(engine.block.getShape(block = flower))
 
     // A negative amount bloats: it pushes the vertices away from the center
     val puckerBloat = engine.block.createModifier(ModifierType.PuckerBloat)

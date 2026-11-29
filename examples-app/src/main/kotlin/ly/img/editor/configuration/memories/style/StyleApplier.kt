@@ -133,8 +133,8 @@ fun applyMediaScale(
 
     // Re-coordinate Ken Burns: a zoom-out clip is pre-scaled around its center so its pan stays
     // framed within the new size instead of revealing the backdrop at its edges.
-    val inAnimation = runCatching { engine.block.getInAnimation(block) }.getOrDefault(-1)
-    if (inAnimation != -1) {
+    val inAnimation = runCatching { engine.block.getInAnimation(block) }.getOrNull()
+    if (inAnimation != null) {
         val zoomIntensity = runCatching {
             engine.block.getFloat(inAnimation, "animation/ken_burns/zoomIntensity")
         }.getOrDefault(0f)
@@ -210,14 +210,13 @@ private fun ensureFill(
     block: Int,
     type: FillType,
 ): Int {
-    val existing = runCatching { engine.block.getFill(block) }.getOrDefault(-1)
-    val existingValid = existing != -1 && runCatching { engine.block.isValid(existing) }.getOrDefault(false)
-    if (existingValid && runCatching { engine.block.getType(existing) }.getOrNull() == type.key) {
+    val existing = runCatching { engine.block.getFill(block) }.getOrNull()?.takeIf { engine.block.isValid(it) }
+    if (existing != null && runCatching { engine.block.getType(existing) }.getOrNull() == type.key) {
         return existing
     }
     val fill = engine.block.createFill(type)
     engine.block.setFill(block, fill)
-    if (existingValid) runCatching { engine.block.destroy(existing) }
+    if (existing != null) runCatching { engine.block.destroy(existing) }
     return fill
 }
 

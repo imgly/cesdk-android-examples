@@ -43,7 +43,6 @@ import ly.img.editor.core.sheet.SheetType
 import ly.img.editor.core.state.EditorViewMode
 import ly.img.editor.core.ui.EditorIcon
 import ly.img.engine.DesignBlock
-import ly.img.engine.DesignBlockType
 
 /**
  * The configuration of the component that is displayed as horizontal list of items at the bottom of the editor.
@@ -59,8 +58,8 @@ fun PostcardConfigurationBuilder.rememberDock() = Dock.remember {
         }
         val pageIndex by remember(this, activeSceneTrigger) {
             if (editorContext.engine.scene.get() == null) return@remember emptyFlow()
-            val stack = editorContext.engine.block.findByType(DesignBlockType.Stack).first()
-            editorContext.engine.event.subscribe(listOf(stack))
+            val scene = requireNotNull(editorContext.engine.scene.get())
+            editorContext.engine.event.subscribe(listOf(scene))
                 .map { editorContext.engine.getCurrentPageIndex() }
         }.collectAsState(initial = 0)
         // Update Dock whenever the active scene, editor history or current page index changes.

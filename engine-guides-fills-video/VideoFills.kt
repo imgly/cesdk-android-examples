@@ -36,7 +36,7 @@ suspend fun videoFills(engine: Engine): VideoFillsResult {
     // highlight-android-create-video-fill
 
     // highlight-android-read-current-fill
-    val currentFill = engine.block.getFill(block)
+    val currentFill = checkNotNull(engine.block.getFill(block))
     val currentFillType = engine.block.getType(currentFill)
     val currentVideoUri = engine.block.getUri(
         block = currentFill,
@@ -109,7 +109,7 @@ suspend fun videoFills(engine: Engine): VideoFillsResult {
     engine.block.setFill(block = ellipseBlock, fill = videoFill)
     engine.block.appendChild(parent = page, child = ellipseBlock)
 
-    val sharedFill = engine.block.getFill(ellipseBlock)
+    val sharedFill = checkNotNull(engine.block.getFill(ellipseBlock))
     val opacity = engine.block.getOpacity(ellipseBlock)
     // highlight-android-shape-opacity-shared-fill
 

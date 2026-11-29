@@ -51,7 +51,7 @@ suspend fun fillsColor(engine: Engine) {
     // highlight-android-apply-fill
 
     // highlight-android-get-fill
-    val currentFill = engine.block.getFill(block)
+    val currentFill = checkNotNull(engine.block.getFill(block))
     val fillType = engine.block.getType(currentFill)
     Log.i(TAG, "Fill type: $fillType")
     // highlight-android-get-fill

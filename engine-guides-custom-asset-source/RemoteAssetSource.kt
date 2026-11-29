@@ -108,7 +108,7 @@ class RemoteAssetSource(
         asset: Asset,
     ) {
         if (asset.meta?.get("duration") != null || !supportsFill(designBlock)) return
-        val fill = getFill(designBlock)
+        val fill = getFill(designBlock) ?: return
         if (FillType.getOrNull(getType(fill)) != FillType.Video) return
         forceLoadAVResource(fill)
         val duration = getAVResourceTotalDuration(fill)

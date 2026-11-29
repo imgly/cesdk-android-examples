@@ -68,15 +68,15 @@ suspend fun gradientFills(engine: Engine): GradientFillsResult {
     engine.block.setFill(page, fill = pageGradient)
     engine.block.setFill(linearBlock, fill = linearGradient)
     // Only destroy previous fills when you know they are not shared by other blocks.
-    if (engine.block.isValid(previousPageFill)) {
+    if (previousPageFill != null) {
         engine.block.destroy(previousPageFill)
     }
-    if (engine.block.isValid(previousLinearFill)) {
+    if (previousLinearFill != null) {
         engine.block.destroy(previousLinearFill)
     }
 
-    val pageFillType = engine.block.getType(engine.block.getFill(page))
-    val currentFill = engine.block.getFill(linearBlock)
+    val pageFillType = engine.block.getType(checkNotNull(engine.block.getFill(page)))
+    val currentFill = checkNotNull(engine.block.getFill(linearBlock))
     val currentFillType = engine.block.getType(currentFill)
     // highlight-android-apply-gradient
     check(pageFillType == FillType.LinearGradient.key)
@@ -97,7 +97,7 @@ suspend fun gradientFills(engine: Engine): GradientFillsResult {
     }
     // highlight-android-text-fill-compatibility
     check(currentTextColor == textSolidColor)
-    check(engine.block.getType(engine.block.getFill(textBlock)) == FillType.Color.key)
+    check(engine.block.getType(checkNotNull(engine.block.getFill(textBlock))) == FillType.Color.key)
     check(textRejectsGradientFill)
 
     // highlight-android-color-stops
@@ -165,7 +165,7 @@ suspend fun gradientFills(engine: Engine): GradientFillsResult {
 
     val previousRadialFill = engine.block.getFill(radialBlock)
     engine.block.setFill(radialBlock, fill = radialGradient)
-    if (engine.block.isValid(previousRadialFill)) {
+    if (previousRadialFill != null) {
         engine.block.destroy(previousRadialFill)
     }
     val radialColorStops = listOf(
@@ -204,7 +204,7 @@ suspend fun gradientFills(engine: Engine): GradientFillsResult {
 
     val previousConicalFill = engine.block.getFill(conicalBlock)
     engine.block.setFill(conicalBlock, fill = conicalGradient)
-    if (engine.block.isValid(previousConicalFill)) {
+    if (previousConicalFill != null) {
         engine.block.destroy(previousConicalFill)
     }
     val conicalColorStops = listOf(
@@ -323,10 +323,10 @@ suspend fun gradientFills(engine: Engine): GradientFillsResult {
     engine.block.setFill(sharedBlockA, fill = sharedGradient)
     engine.block.setFill(sharedBlockB, fill = sharedGradient)
     // Only destroy previous fills when you know they are not shared by other blocks.
-    if (engine.block.isValid(previousSharedFillA)) {
+    if (previousSharedFillA != null) {
         engine.block.destroy(previousSharedFillA)
     }
-    if (engine.block.isValid(previousSharedFillB)) {
+    if (previousSharedFillB != null) {
         engine.block.destroy(previousSharedFillB)
     }
 
@@ -341,7 +341,7 @@ suspend fun gradientFills(engine: Engine): GradientFillsResult {
 
     // highlight-android-duplicate-gradient
     val duplicateBlock = engine.block.duplicate(linearBlock)
-    val duplicateGradient = engine.block.getFill(duplicateBlock)
+    val duplicateGradient = checkNotNull(engine.block.getFill(duplicateBlock))
     engine.block.setGradientColorStops(
         block = duplicateGradient,
         property = "fill/gradient/colors",

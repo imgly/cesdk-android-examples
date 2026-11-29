@@ -63,7 +63,7 @@ fun usingAnimations(
 
     if (supportsAnimations) {
         val initialIn = engine.block.getInAnimation(block)
-        if (engine.block.isValid(initialIn)) {
+        if (initialIn != null) {
             engine.block.destroy(initialIn)
         }
 
@@ -79,7 +79,7 @@ fun usingAnimations(
         // highlight-android-entrance-animation
 
         val entranceIn = engine.block.getInAnimation(block)
-        if (engine.block.isValid(entranceIn)) {
+        if (entranceIn != null) {
             engine.block.destroy(entranceIn)
         }
 
@@ -99,7 +99,7 @@ fun usingAnimations(
         // highlight-android-exit-animation
 
         val timingIn = engine.block.getInAnimation(block)
-        if (engine.block.isValid(timingIn)) {
+        if (timingIn != null) {
             engine.block.destroy(timingIn)
         }
 
@@ -135,7 +135,7 @@ fun usingAnimations(
         // highlight-android-manage-animations
         val currentIn = engine.block.getInAnimation(block)
 
-        if (engine.block.isValid(currentIn)) {
+        if (currentIn != null) {
             engine.block.destroy(currentIn)
         }
         val replacementIn = engine.block.createAnimation(AnimationType.Wipe)

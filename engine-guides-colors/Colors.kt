@@ -59,7 +59,7 @@ fun colors(
         // highlight-android-define-spot
 
         // highlight-android-apply-fill
-        val colorFill = engine.block.getFill(block)
+        val colorFill = checkNotNull(engine.block.getFill(block))
         // Fill colors use the generic color property path for RGB, CMYK, and spot colors.
         engine.block.setColor(
             colorFill,

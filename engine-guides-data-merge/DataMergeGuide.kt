@@ -145,7 +145,7 @@ private suspend fun mergeBusinessCardsWithTemporaryVariables(engine: Engine): Li
 
         // highlight-android-find-by-name
         val profilePhoto = engine.block.findByName("profile-photo").first()
-        val profileFill = engine.block.getFill(profilePhoto)
+        val profileFill = checkNotNull(engine.block.getFill(profilePhoto))
         engine.block.setString(
             block = profileFill,
             property = "fill/image/imageFileURI",

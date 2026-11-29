@@ -7,7 +7,7 @@ import ly.img.editor.configuration.contentmoderation.ContentModerationConfigurat
 import ly.img.editor.core.library.data.AssetSourceType
 import ly.img.editor.core.library.data.SystemGalleryAssetSource
 import ly.img.editor.core.library.data.SystemGalleryPermission
-import ly.img.engine.DesignBlockType
+import ly.img.engine.SceneAutoLayoutDirection
 
 /**
  * The callback that is invoked when the editor is created.
@@ -133,16 +133,13 @@ suspend fun ContentModerationConfigurationBuilder.onLoadAssetSources() {
  * The callback that is invoked right after [onCreateScene], after the scene is created.
  */
 fun ContentModerationConfigurationBuilder.onPostCreateScene() {
-    editorContext.engine.block
-        .findByType(DesignBlockType.Stack)
-        .firstOrNull()
+    val engine = editorContext.engine
+    engine.scene
+        .get()
+        ?.takeIf { engine.scene.getAutoLayout(it) != null }
         ?.let {
-            // Display all pages in a horizontal stack.
-            editorContext.engine.block.setEnum(
-                block = it,
-                property = "stack/axis",
-                value = "Horizontal",
-            )
+            // Display all pages side by side.
+            engine.scene.setAutoLayout(it, SceneAutoLayoutDirection.HORIZONTAL)
         }
 }
 

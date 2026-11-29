@@ -43,6 +43,11 @@ sealed class Destination(
         title = "Apparel Editor",
     )
 
+    data object PhotobookEditor : Destination(
+        route = "starter-kit-photobook-editor",
+        title = "Photobook Editor",
+    )
+
     data object AutoResizeGuide : Destination(
         route = "guide-auto-resize",
         title = "Auto-Resize",
@@ -91,6 +96,11 @@ sealed class Destination(
     data object GuideTimeline : Destination(
         route = "guide-timeline",
         title = "Timeline",
+    )
+
+    data object GuideEditorLayout : Destination(
+        route = "guide-editor-layout",
+        title = "Editor Layout",
     )
 
     data object GuideCropPresets : Destination(
@@ -271,6 +281,7 @@ sealed class Destination(
             DesignEditor,
             PostcardEditor,
             ApparelEditor,
+            PhotobookEditor,
         )
 
         val guides = listOf(
@@ -284,6 +295,7 @@ sealed class Destination(
             GuideForceCrop,
             GuideDock,
             GuideTimeline,
+            GuideEditorLayout,
             GuideCropPresets,
             GuidePageFormat,
             GuideCustomPanel,

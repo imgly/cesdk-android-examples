@@ -169,7 +169,7 @@ suspend fun editOrRemoveTemplates(engine: Engine): TemplateManagementSummary {
 
         // highlight-android-edit-media-and-placeholders
         val editableImage = engine.block.findByName("template-image").first()
-        val editableImageFill = engine.block.getFill(editableImage)
+        val editableImageFill = checkNotNull(engine.block.getFill(editableImage))
         engine.block.setUri(
             block = editableImageFill,
             property = "fill/image/imageFileURI",

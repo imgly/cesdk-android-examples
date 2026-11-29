@@ -78,7 +78,7 @@ suspend fun assetVersioning(engine: Engine): AssetVersioning {
     engine.block.appendChild(parent = page, child = secondImageBlock)
 
     // highlight-android-how-urls-stored
-    val fill = engine.block.getFill(imageBlock)
+    val fill = checkNotNull(engine.block.getFill(imageBlock))
     val storedUri = engine.block.getUri(
         block = fill,
         property = "fill/image/imageFileURI",
@@ -103,7 +103,7 @@ suspend fun assetVersioning(engine: Engine): AssetVersioning {
     val loadedScene = engine.scene.load(scene = sceneString, waitForResources = true)
     val loadedPage = engine.scene.getPages().first()
     val loadedImageBlock = engine.block.getChildren(loadedPage).first()
-    val loadedFill = engine.block.getFill(loadedImageBlock)
+    val loadedFill = checkNotNull(engine.block.getFill(loadedImageBlock))
     val updatedUri = Uri.parse("https://img.ly/static/ubq_samples/sample_2.jpg")
 
     engine.block.setUri(
@@ -129,7 +129,7 @@ suspend fun assetVersioning(engine: Engine): AssetVersioning {
     engine.block.findByType(DesignBlockType.Graphic).forEach { block ->
         if (!engine.block.supportsFill(block)) return@forEach
 
-        val blockFill = engine.block.getFill(block)
+        val blockFill = engine.block.getFill(block) ?: return@forEach
         if (engine.block.getType(blockFill) != FillType.Image.key) return@forEach
 
         val previousUri = engine.block.getUri(

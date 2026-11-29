@@ -215,7 +215,7 @@ private fun readMediaUrl(
     block: Int,
 ): Pair<String, Boolean>? {
     val fill = try {
-        engine.block.getFill(block)
+        engine.block.getFill(block) ?: return null
     } catch (e: Exception) {
         return null
     }
@@ -413,11 +413,11 @@ private fun clearSlideAnimations(
     engine: Engine,
     block: Int,
 ) {
-    listOf(
-        runCatching { engine.block.getInAnimation(block) }.getOrDefault(-1),
-        runCatching { engine.block.getOutAnimation(block) }.getOrDefault(-1),
+    listOfNotNull(
+        runCatching { engine.block.getInAnimation(block) }.getOrNull(),
+        runCatching { engine.block.getOutAnimation(block) }.getOrNull(),
     ).forEach { animation ->
-        if (animation != -1 && runCatching { engine.block.isValid(animation) }.getOrDefault(false)) {
+        if (runCatching { engine.block.isValid(animation) }.getOrDefault(false)) {
             engine.block.destroy(animation)
         }
     }
@@ -564,7 +564,7 @@ suspend fun applyDraftToTracks(
         val item = staged[k]
         if (!item.isVideo && !isVideoBlock(engine, block)) {
             // photo -> photo: repaint in place, so the style's effects on this block survive.
-            engine.block.setString(engine.block.getFill(block), IMAGE_FILL_URI, item.url)
+            engine.block.setString(checkNotNull(engine.block.getFill(block)), IMAGE_FILL_URI, item.url)
             applySlideAnimation(engine, block, animationPairs)
             writeImageMetadata(engine, block, item, k)
             clips.add(block)

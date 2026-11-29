@@ -40,7 +40,7 @@ const val GATEWAY_API_KEY = ""
 class GatewayModerationProvider(
     private val apiKey: String,
     private val failedThreshold: Double = 0.8,
-    private val warningThreshold: Double = 0.4,
+    private val warningThreshold: Double = 0.3,
     private val gatewayUrl: String = DEFAULT_GATEWAY_URL,
 ) : ContentModerationProvider {
     override suspend fun moderate(content: ModerationContent): List<ModerationCategory> = withContext(Dispatchers.IO) {
