@@ -7,10 +7,12 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
+import ly.img.engine.CameraPadding
+import ly.img.engine.CameraPositionClamp
+import ly.img.engine.CameraZoomClamp
 import ly.img.engine.DesignBlock
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
-import ly.img.engine.UnstableEngineApi
 import ly.img.engine.ZoomAutoFitAxis
 
 data class SetZoomLevelSummary(
@@ -23,7 +25,6 @@ data class SetZoomLevelSummary(
     val finalZoom: Float,
 )
 
-@OptIn(UnstableEngineApi::class)
 suspend fun setZoomLevel(engine: Engine): SetZoomLevelSummary = coroutineScope {
     val scene = engine.scene.create()
 
@@ -59,6 +60,40 @@ suspend fun setZoomLevel(engine: Engine): SetZoomLevelSummary = coroutineScope {
     )
     // highlight-android-zoom-to-block
 
+    // highlight-android-zoom-to-blocks
+    engine.scene.zoomToBlocks(
+        blocks = engine.scene.getPages(),
+        paddingLeft = 20F,
+        paddingTop = 20F,
+        paddingRight = 20F,
+        paddingBottom = 20F,
+    )
+    // highlight-android-zoom-to-blocks
+
+    // highlight-android-camera-position
+    val cameraPosition = engine.scene.getCameraPosition(scene)
+    engine.scene.setCameraPosition(scene, x = cameraPosition.x + 100F, y = cameraPosition.y)
+    // highlight-android-camera-position
+
+    // highlight-android-visible-rect
+    val visibleRect = engine.scene.getVisibleRect(scene)
+    val pageIsFullyVisible = visibleRect.contains(0F, 0F, 800F, 600F)
+    // highlight-android-visible-rect
+
+    // highlight-android-viewport-conversion
+    val tapInScene = engine.scene.viewportToScene(scene, x = 120F, y = 80F)
+    val tapInViewport = engine.scene.sceneToViewport(scene, x = tapInScene.x, y = tapInScene.y)
+    // highlight-android-viewport-conversion
+
+    // highlight-android-auto-fit-blocks
+    engine.scene.enableZoomAutoFit(
+        blocks = engine.scene.getPages(),
+        axis = ZoomAutoFitAxis.HORIZONTAL,
+        paddingLeft = 20F,
+        paddingRight = 20F,
+    )
+    // highlight-android-auto-fit-blocks
+
     // highlight-android-auto-fit-zoom
     engine.scene.enableZoomAutoFit(
         block = page,
@@ -92,25 +127,29 @@ suspend fun setZoomLevel(engine: Engine): SetZoomLevelSummary = coroutineScope {
         finalZoom = finalZoom,
     )
 
-    engine.scene.disableCameraZoomClamping()
-    engine.scene.disableCameraPositionClamping()
+    // highlight-android-remove-clamps
+    engine.scene.setCameraZoomClamp(scene, clamp = null)
+    engine.scene.setCameraPositionClamp(scene, clamp = null)
+    // highlight-android-remove-clamps
 
     summary
 }
 
 // highlight-android-zoom-clamping
-@OptIn(UnstableEngineApi::class)
 fun configureZoomClamping(
     engine: Engine,
     page: DesignBlock,
 ): Boolean {
-    engine.scene.enableCameraZoomClamping(
-        blocks = listOf(page),
-        minZoomLimit = 0.125F,
-        maxZoomLimit = 8F,
+    engine.scene.setCameraZoomClamp(
+        scene = page,
+        clamp = CameraZoomClamp(
+            blocks = listOf(page),
+            minZoomLimit = 0.125F,
+            maxZoomLimit = 8F,
+        ),
     )
-    val zoomClampingEnabled = engine.scene.isCameraZoomClampingEnabled(page)
-    return zoomClampingEnabled
+    val zoomClamp = engine.scene.getCameraZoomClamp(page)
+    return zoomClamp != null
 }
 // highlight-android-zoom-clamping
 
@@ -164,23 +203,18 @@ suspend fun verifyZoomChangeSubscription(
 }
 
 // highlight-android-position-clamping
-@OptIn(UnstableEngineApi::class)
 fun configurePositionClamping(
     engine: Engine,
     scene: DesignBlock,
 ): Boolean {
-    engine.scene.enableCameraPositionClamping(
-        blocks = listOf(scene),
-        paddingLeft = 10F,
-        paddingTop = 10F,
-        paddingRight = 10F,
-        paddingBottom = 10F,
-        scaledPaddingLeft = 0F,
-        scaledPaddingTop = 0F,
-        scaledPaddingRight = 0F,
-        scaledPaddingBottom = 0F,
+    engine.scene.setCameraPositionClamp(
+        scene = scene,
+        clamp = CameraPositionClamp(
+            blocks = listOf(scene),
+            padding = CameraPadding(left = 10F, top = 10F, right = 10F, bottom = 10F),
+        ),
     )
-    val positionClampingEnabled = engine.scene.isCameraPositionClampingEnabled(scene)
-    return positionClampingEnabled
+    val positionClamp = engine.scene.getCameraPositionClamp(scene)
+    return positionClamp != null
 }
 // highlight-android-position-clamping

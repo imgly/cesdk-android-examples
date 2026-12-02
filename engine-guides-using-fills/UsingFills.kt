@@ -45,7 +45,7 @@ fun usingFills(
     // highlight-supportsFill
 
     // highlight-getFill
-    val colorFill = engine.block.getFill(block)
+    val colorFill = checkNotNull(engine.block.getFill(block))
     val defaultRectFillType = engine.block.getType(colorFill)
     // highlight-getFill
     // highlight-getProperties
@@ -87,7 +87,7 @@ fun usingFills(
     // highlight-duplicateFill
     val duplicateBlock = engine.block.duplicate(block)
     engine.block.setPositionX(duplicateBlock, value = 450F)
-    val autoDuplicateFill = engine.block.getFill(duplicateBlock)
+    val autoDuplicateFill = checkNotNull(engine.block.getFill(duplicateBlock))
     engine.block.setString(
         block = autoDuplicateFill,
         property = "fill/image/imageFileURI",
@@ -110,7 +110,7 @@ fun usingFills(
     engine.block.setWidth(sharedFillBlock, value = 100F)
     engine.block.setHeight(sharedFillBlock, value = 100F)
     engine.block.appendChild(parent = page, child = sharedFillBlock)
-    engine.block.setFill(sharedFillBlock, fill = engine.block.getFill(block))
+    engine.block.setFill(sharedFillBlock, fill = checkNotNull(engine.block.getFill(block)))
     // highlight-sharedFill
 
     engine.stop()

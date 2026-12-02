@@ -53,7 +53,7 @@ fun BackgroundRemovalEditorSolution(
                                     value = "https://images.unsplash.com/photo-1438761681033-6461ffad8d80".toUri(),
                                 )
                                 engine.block.setFill(block = page, fill = imageFill)
-                                engine.block.destroy(colorFill)
+                                colorFill?.let { engine.block.destroy(it) }
                             },
                         )
                     }

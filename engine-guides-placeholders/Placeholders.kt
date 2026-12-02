@@ -41,7 +41,7 @@ fun placeholders(engine: Engine): Placeholders {
     engine.block.appendChild(parent = page, child = textPlaceholder)
 
     // highlight-android-check-support
-    val imagePlaceholderFill = engine.block.getFill(imagePlaceholder)
+    val imagePlaceholderFill = checkNotNull(engine.block.getFill(imagePlaceholder))
     val imageBehaviorSupported = engine.block.supportsPlaceholderBehavior(imagePlaceholderFill)
     val imageControlsSupported = engine.block.supportsPlaceholderControls(imagePlaceholder)
 

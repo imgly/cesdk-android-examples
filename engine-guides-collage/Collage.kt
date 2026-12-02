@@ -211,8 +211,8 @@ private fun copyImageContent(
     sourceImage: DesignBlock,
     targetImage: DesignBlock,
 ) {
-    val sourceFill = engine.block.getFill(sourceImage)
-    val targetFill = engine.block.getFill(targetImage)
+    val sourceFill = checkNotNull(engine.block.getFill(sourceImage))
+    val targetFill = checkNotNull(engine.block.getFill(targetImage))
 
     // Image fills use a generic property key, but Android keeps the value typed as Uri.
     engine.block.setUri(
@@ -263,7 +263,8 @@ private fun copyTextContent(
 private fun isImageBlock(
     engine: Engine,
     designBlock: DesignBlock,
-): Boolean = engine.block.supportsFill(designBlock) && engine.block.getType(engine.block.getFill(designBlock)) == FillType.Image.key
+): Boolean = engine.block.supportsFill(designBlock) &&
+    engine.block.getFill(designBlock)?.let { engine.block.getType(it) } == FillType.Image.key
 // highlight-android-image-slot-check
 
 // highlight-android-create-page-helper

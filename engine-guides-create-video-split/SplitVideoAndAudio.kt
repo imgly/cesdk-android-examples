@@ -21,6 +21,16 @@ data class SplitTiming(
     val newBlockTrimLength: Double,
 )
 
+data class PlayedTime(
+    val timeOffset: Double,
+    val duration: Double,
+)
+
+data class GroupSplitTiming(
+    val contentStart: Double,
+    val playedChildren: List<PlayedTime>,
+)
+
 data class SplitGuideResult(
     val basicSegmentDurations: List<Double>,
     val audioSegmentDurations: List<Double>,
@@ -28,6 +38,7 @@ data class SplitGuideResult(
     val multiTrackSegmentDurations: List<Double>,
     val splitTiming: SplitTiming,
     val audioSplitTiming: SplitTiming,
+    val groupSplitTiming: GroupSplitTiming,
     val remainingSegmentCount: Int,
     val validatedSplitCreated: Boolean,
 )
@@ -120,6 +131,16 @@ private suspend fun runSplitGuide(engine: Engine): SplitGuideResult {
     checkClose(audioSplitTiming.newBlockTrimOffset, 6.0, "audio new trim offset")
     checkClose(audioSplitTiming.newBlockTrimLength, 4.0, "audio new trim length")
 
+    val groupFirstClip = createVideoGraphic(engine, parent = page, name = "Group clip 1", videoUri = VIDEO_URI)
+    val groupSecondClip = createVideoGraphic(engine, parent = page, name = "Group clip 2", videoUri = VIDEO_URI)
+    val groupSplitTiming = splitGroup(engine, firstClip = groupFirstClip, secondClip = groupSecondClip)
+    checkClose(groupSplitTiming.contentStart, 3.0, "group content start")
+    check(groupSplitTiming.playedChildren.size == 2)
+    checkClose(groupSplitTiming.playedChildren[0].timeOffset, 3.0, "first group child played time offset")
+    checkClose(groupSplitTiming.playedChildren[0].duration, 0.0, "first group child played duration")
+    checkClose(groupSplitTiming.playedChildren[1].timeOffset, 3.0, "second group child played time offset")
+    checkClose(groupSplitTiming.playedChildren[1].duration, 3.0, "second group child played duration")
+
     val deleteClip = createVideoClip(engine, page, name = "Split and delete", videoUri = VIDEO_URI)
     val keptAfterDeletedRange = splitAndDeleteRange(
         engine = engine,
@@ -161,6 +182,7 @@ private suspend fun runSplitGuide(engine: Engine): SplitGuideResult {
         multiTrackSegmentDurations = multiTrackSegmentDurations,
         splitTiming = splitTiming,
         audioSplitTiming = audioSplitTiming,
+        groupSplitTiming = groupSplitTiming,
         remainingSegmentCount = remainingSegmentCount,
         validatedSplitCreated = validatedSplitCreated,
     )
@@ -198,11 +220,7 @@ fun splitAtPlayhead(
     clipBlock: DesignBlock,
 ): DesignBlock {
     val playheadTime = engine.block.getPlaybackTime(page)
-    val clipStartTime = absoluteTimelineOffset(
-        engine = engine,
-        timelineRoot = page,
-        block = clipBlock,
-    )
+    val clipStartTime = engine.block.getPlayedTimeOffset(clipBlock)
     val splitTime = playheadTime - clipStartTime
     val clipDuration = engine.block.getDuration(clipBlock)
 
@@ -213,26 +231,6 @@ fun splitAtPlayhead(
     return engine.block.split(block = clipBlock, atTime = splitTime)
 }
 // highlight-android-split-at-playhead
-
-// highlight-android-absolute-timeline-offset
-fun absoluteTimelineOffset(
-    engine: Engine,
-    timelineRoot: DesignBlock,
-    block: DesignBlock,
-): Double {
-    var timelineOffset = 0.0
-    var currentBlock: DesignBlock? = block
-
-    while (currentBlock != null && currentBlock != timelineRoot) {
-        if (engine.block.supportsTimeOffset(currentBlock)) {
-            timelineOffset += engine.block.getTimeOffset(currentBlock)
-        }
-        currentBlock = engine.block.getParent(currentBlock)
-    }
-
-    return timelineOffset
-}
-// highlight-android-absolute-timeline-offset
 
 // highlight-android-split-multiple-tracks
 fun splitClipsAcrossTracks(
@@ -246,11 +244,7 @@ fun splitClipsAcrossTracks(
         .filter { child -> engine.block.getType(child) == DesignBlockType.Track.key }
         .forEach { track ->
             engine.block.getChildren(track).forEach { clip ->
-                val clipStartTime = absoluteTimelineOffset(
-                    engine = engine,
-                    timelineRoot = page,
-                    block = clip,
-                )
+                val clipStartTime = engine.block.getPlayedTimeOffset(clip)
                 val clipDuration = engine.block.getDuration(clip)
                 val splitTime = timelineTime - clipStartTime
 
@@ -277,7 +271,7 @@ private fun trimmableTargetForClip(
     val trimTarget = if (clipType == DesignBlockType.Audio.key) {
         clipBlock
     } else {
-        engine.block.getFill(clipBlock)
+        checkNotNull(engine.block.getFill(clipBlock))
     }
 
     require(engine.block.supportsTrim(trimTarget)) {
@@ -308,6 +302,35 @@ fun readSplitTimingAfterSplit(
     )
 }
 // highlight-android-split-results
+
+// highlight-android-split-group
+fun splitGroup(
+    engine: Engine,
+    firstClip: DesignBlock,
+    secondClip: DesignBlock,
+): GroupSplitTiming {
+    // The first clip ends before the cut 3 s into the group, and the second clip crosses it.
+    engine.block.setTimeOffset(block = firstClip, offset = 0.0)
+    engine.block.setDuration(block = firstClip, duration = 2.0)
+    engine.block.setTimeOffset(block = secondClip, offset = 2.0)
+    engine.block.setDuration(block = secondClip, duration = 4.0)
+
+    val group = engine.block.group(listOf(firstClip, secondClip))
+    val secondHalf = engine.block.split(block = group, atTime = 3.0)
+    val contentStart = engine.block.getDouble(block = secondHalf, property = "playback/contentStart")
+    val playedChildren = engine.block.getChildren(secondHalf).map { child ->
+        PlayedTime(
+            timeOffset = engine.block.getPlayedTimeOffset(child),
+            duration = engine.block.getPlayedDuration(child),
+        )
+    }
+
+    return GroupSplitTiming(
+        contentStart = contentStart,
+        playedChildren = playedChildren,
+    )
+}
+// highlight-android-split-group
 
 // highlight-android-split-and-delete
 fun splitAndDeleteRange(
@@ -360,6 +383,15 @@ suspend fun createVideoClip(
     engine.block.fillParent(track)
     engine.block.setTimeOffset(block = track, offset = trackOffset)
 
+    return createVideoGraphic(engine, parent = track, name = name, videoUri = videoUri)
+}
+
+suspend fun createVideoGraphic(
+    engine: Engine,
+    parent: DesignBlock,
+    name: String,
+    videoUri: String,
+): DesignBlock {
     val videoBlock = engine.block.create(DesignBlockType.Graphic)
     engine.block.setName(videoBlock, name)
     engine.block.setShape(videoBlock, shape = engine.block.createShape(ShapeType.Rect))
@@ -373,7 +405,7 @@ suspend fun createVideoClip(
         value = Uri.parse(videoUri),
     )
     engine.block.setFill(block = videoBlock, fill = videoFill)
-    engine.block.appendChild(parent = track, child = videoBlock)
+    engine.block.appendChild(parent = parent, child = videoBlock)
     engine.block.forceLoadAVResource(videoFill)
     engine.block.setDuration(videoBlock, duration = 10.0)
 

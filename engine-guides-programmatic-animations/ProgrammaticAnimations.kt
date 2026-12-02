@@ -91,16 +91,15 @@ suspend fun programmaticAnimations(engine: Engine): ProgrammaticAnimations {
     // highlight-android-configure-properties
 
     // highlight-android-read-animations
-    val currentInAnimation = engine.block.getInAnimation(block)
-    val currentLoopAnimation = engine.block.getLoopAnimation(block)
-    val currentOutAnimation = engine.block.getOutAnimation(block)
+    val currentInAnimation = checkNotNull(engine.block.getInAnimation(block))
+    val currentLoopAnimation = checkNotNull(engine.block.getLoopAnimation(block))
+    val currentOutAnimation = checkNotNull(engine.block.getOutAnimation(block))
 
-    check(engine.block.isValid(currentInAnimation))
     val currentLoopType = engine.block.getType(currentLoopAnimation)
     // highlight-android-read-animations
 
     // highlight-android-replace-animation
-    val previousLoopAnimation = engine.block.getLoopAnimation(block)
+    val previousLoopAnimation = checkNotNull(engine.block.getLoopAnimation(block))
     val squeezeLoopAnimation = engine.block.createAnimation(AnimationType.SqueezeLoop)
 
     engine.block.destroy(previousLoopAnimation)
@@ -114,7 +113,7 @@ suspend fun programmaticAnimations(engine: Engine): ProgrammaticAnimations {
     engine.block.setFloat(block = textAnimation, property = "textAnimationOverlap", value = 0.4F)
     // highlight-android-text-animation-properties
 
-    val replacementLoopAnimation = engine.block.getLoopAnimation(block)
+    val replacementLoopAnimation = checkNotNull(engine.block.getLoopAnimation(block))
 
     check(engine.block.getType(currentInAnimation) == AnimationType.Slide.key)
     check(currentLoopType == AnimationType.BreathingLoop.key)

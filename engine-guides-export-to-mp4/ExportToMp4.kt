@@ -13,6 +13,7 @@ import ly.img.engine.ExportVideoProgress
 import ly.img.engine.FillType
 import ly.img.engine.MimeType
 import ly.img.engine.ShapeType
+import ly.img.engine.TransitionType
 import java.io.File
 import java.nio.ByteBuffer
 import kotlin.coroutines.cancellation.CancellationException
@@ -23,6 +24,7 @@ data class Mp4ExportResult(
     val cancelableExportCanceled: Boolean,
     val configuredExport: ByteBuffer,
     val partialExport: ByteBuffer,
+    val sceneExport: ByteBuffer,
 )
 
 suspend fun exportToMp4(engine: Engine): Mp4ExportResult = withContext(Dispatchers.Main) {
@@ -46,6 +48,7 @@ suspend fun exportToMp4(engine: Engine): Mp4ExportResult = withContext(Dispatche
     check(coverExport.hasRemaining()) { "cover MP4 export is empty" }
     val configuredExport = exportMp4WithBitrateOptions(engine, page, pageDuration)
     val partialExport = exportPartialTimeline(engine, page)
+    val sceneExport = exportAllPages(engine, page)
 
     check(progressExport.hasRemaining()) { "progress MP4 export is empty" }
     check(cancelableJob.isCancelled) { "MP4 export cancellation was not observed" }
@@ -57,6 +60,7 @@ suspend fun exportToMp4(engine: Engine): Mp4ExportResult = withContext(Dispatche
         cancelableExportCanceled = cancelableJob.isCancelled,
         configuredExport = configuredExport,
         partialExport = partialExport,
+        sceneExport = sceneExport,
     )
 }
 
@@ -220,6 +224,32 @@ suspend fun exportPartialTimeline(
     return videoBytes
 }
 // highlight-android-partial
+
+// highlight-android-export-scene
+suspend fun exportAllPages(
+    engine: Engine,
+    page: DesignBlock,
+): ByteBuffer {
+    // A second page of the same size, which a cross-fade blends in.
+    engine.block.duplicate(page)
+    val crossFade = engine.block.createTransition(TransitionType.CrossFade)
+    engine.block.setDuration(crossFade, duration = 0.5)
+    engine.block.setTransition(block = page, transition = crossFade)
+
+    val scene = requireNotNull(engine.scene.get()) { "No scene found" }
+    val videoBytes = engine.block.exportVideo(
+        block = scene,
+        timeOffset = 0.0,
+        // Two pages of 1 s, less the 0.5 s overlap of the cross-fade.
+        duration = engine.block.getDuration(scene),
+        mimeType = MimeType.MP4,
+        progressCallback = {},
+    )
+
+    check(videoBytes.hasRemaining()) { "scene MP4 export is empty" }
+    return videoBytes
+}
+// highlight-android-export-scene
 
 // highlight-android-write-file
 suspend fun writeMp4ToTempFile(videoBytes: ByteBuffer): File = withContext(Dispatchers.IO) {

@@ -40,7 +40,7 @@ internal fun Engine.toComposeColor(color: ly.img.engine.Color): Color {
 internal fun Engine.getFillType(designBlock: DesignBlock): FillType? = if (!block.supportsFill(designBlock)) {
     null
 } else {
-    FillType.Companion.get(block.getType(block.getFill(designBlock)))
+    block.getFill(designBlock)?.let { FillType.Companion.get(block.getType(it)) }
 }
 
 /**
@@ -62,33 +62,36 @@ internal fun Engine.getFill(designBlock: DesignBlock): Fill? = if (!block.suppor
         }
 
         FillType.LinearGradient -> {
-            val fill = block.getFill(designBlock)
-            LinearGradientFill(
-                startPointX = block.getFloat(fill, "fill/gradient/linear/startPointX"),
-                startPointY = block.getFloat(fill, "fill/gradient/linear/startPointY"),
-                endPointX = block.getFloat(fill, "fill/gradient/linear/endPointX"),
-                endPointY = block.getFloat(fill, "fill/gradient/linear/endPointY"),
-                colorStops = block.getGradientColorStops(fill, "fill/gradient/colors"),
-            )
+            block.getFill(designBlock)?.let { fill ->
+                LinearGradientFill(
+                    startPointX = block.getFloat(fill, "fill/gradient/linear/startPointX"),
+                    startPointY = block.getFloat(fill, "fill/gradient/linear/startPointY"),
+                    endPointX = block.getFloat(fill, "fill/gradient/linear/endPointX"),
+                    endPointY = block.getFloat(fill, "fill/gradient/linear/endPointY"),
+                    colorStops = block.getGradientColorStops(fill, "fill/gradient/colors"),
+                )
+            }
         }
 
         FillType.RadialGradient -> {
-            val fill = block.getFill(designBlock)
-            RadialGradientFill(
-                centerX = block.getFloat(fill, "fill/gradient/radial/centerPointX"),
-                centerY = block.getFloat(fill, "fill/gradient/radial/centerPointY"),
-                radius = block.getFloat(fill, "fill/gradient/radial/radius"),
-                colorStops = block.getGradientColorStops(fill, "fill/gradient/colors"),
-            )
+            block.getFill(designBlock)?.let { fill ->
+                RadialGradientFill(
+                    centerX = block.getFloat(fill, "fill/gradient/radial/centerPointX"),
+                    centerY = block.getFloat(fill, "fill/gradient/radial/centerPointY"),
+                    radius = block.getFloat(fill, "fill/gradient/radial/radius"),
+                    colorStops = block.getGradientColorStops(fill, "fill/gradient/colors"),
+                )
+            }
         }
 
         FillType.ConicalGradient -> {
-            val fill = block.getFill(designBlock)
-            ConicalGradientFill(
-                centerX = block.getFloat(fill, "fill/gradient/conical/centerPointX"),
-                centerY = block.getFloat(fill, "fill/gradient/conical/centerPointY"),
-                colorStops = block.getGradientColorStops(fill, "fill/gradient/colors"),
-            )
+            block.getFill(designBlock)?.let { fill ->
+                ConicalGradientFill(
+                    centerX = block.getFloat(fill, "fill/gradient/conical/centerPointX"),
+                    centerY = block.getFloat(fill, "fill/gradient/conical/centerPointY"),
+                    colorStops = block.getGradientColorStops(fill, "fill/gradient/colors"),
+                )
+            }
         }
 
         // Image fill and Video fill are not supported yet

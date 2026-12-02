@@ -16,7 +16,6 @@ suspend fun photobookSpreads(engine: Engine): PhotobookSpreadsGuideSummary = wit
     // highlight-android-photobook-spreads-create-scene
     val scene = engine.scene.create(sceneLayout = SceneLayout.VERTICAL_STACK)
     engine.scene.setDesignUnit(DesignUnit.MILLIMETER)
-    val stack = engine.block.findByType(DesignBlockType.Stack).first()
     // highlight-android-photobook-spreads-create-scene
 
     // highlight-android-photobook-spreads-create-cover
@@ -24,7 +23,7 @@ suspend fun photobookSpreads(engine: Engine): PhotobookSpreadsGuideSummary = wit
     val spineWidth = 12F
     val cover = createSpread(
         engine = engine,
-        stack = stack,
+        scene = scene,
         pages = listOf(
             SpreadPage(name = "Back Cover", width = 210F),
             SpreadPage(name = "Spine", width = spineWidth),
@@ -55,7 +54,7 @@ suspend fun photobookSpreads(engine: Engine): PhotobookSpreadsGuideSummary = wit
     // highlight-android-photobook-spreads-create-inside
     val firstSpread = createSpread(
         engine = engine,
-        stack = stack,
+        scene = scene,
         pages = listOf(
             SpreadPage(name = "Lake Left", width = 210F),
             SpreadPage(name = "Lake Right", width = 210F),
@@ -65,12 +64,12 @@ suspend fun photobookSpreads(engine: Engine): PhotobookSpreadsGuideSummary = wit
     // duplicate.
     val secondSpread = createSpread(
         engine = engine,
-        stack = stack,
+        scene = scene,
         pages = listOf(SpreadPage(name = "Trip Left", width = 210F)),
     )
     val thirdSpread = createSpread(
         engine = engine,
-        stack = stack,
+        scene = scene,
         pages = listOf(SpreadPage(name = "Notes Left", width = 210F)),
     )
     val (lakeLeft, lakeRight) = engine.block.getPageSlices(firstSpread)
@@ -209,11 +208,11 @@ private data class SpreadPage(
 
 private fun createSpread(
     engine: Engine,
-    stack: DesignBlock,
+    scene: DesignBlock,
     pages: List<SpreadPage>,
 ): DesignBlock {
     val spread = engine.block.create(DesignBlockType.Page)
-    engine.block.appendChild(parent = stack, child = spread)
+    engine.block.appendChild(parent = scene, child = spread)
 
     // A 3 mm bleed on every side of the spread
     engine.block.setBoolean(block = spread, property = "page/marginEnabled", value = true)

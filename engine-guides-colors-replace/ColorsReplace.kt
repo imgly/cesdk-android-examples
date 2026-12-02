@@ -180,4 +180,16 @@ fun colorsReplace(engine: Engine) {
     // highlight-android-batch-processing
 
     check(engine.block.getEffects(batchBlock).size == 1)
+
+    // highlight-android-replace-design-colors
+    val white = Color.fromRGBA(r = 1F, g = 1F, b = 1F, a = 1F)
+    val warmGray = Color.fromRGBA(r = 0.96F, g = 0.94F, b = 0.9F, a = 1F)
+    engine.block.setFillSolidColor(block = page, color = white)
+
+    val whiteBlocks = engine.block.findBlocksByColor(block = page, color = white)
+    engine.block.replaceColor(block = page, from = white, to = warmGray)
+    // highlight-android-replace-design-colors
+
+    check(whiteBlocks == listOf(page))
+    check(engine.block.findBlocksByColor(block = page, color = white).isEmpty())
 }

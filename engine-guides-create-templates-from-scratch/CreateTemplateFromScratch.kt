@@ -130,7 +130,7 @@ suspend fun createTemplateFromScratch(engine: Engine): TemplateFromScratchResult
         // highlight-android-add-graphic
 
         // highlight-android-configure-placeholder
-        val placeholderFill = engine.block.getFill(imageBlock)
+        val placeholderFill = checkNotNull(engine.block.getFill(imageBlock))
         if (engine.block.supportsPlaceholderBehavior(placeholderFill)) {
             engine.block.setPlaceholderBehaviorEnabled(placeholderFill, enabled = true)
         }

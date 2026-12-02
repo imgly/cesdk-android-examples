@@ -22,6 +22,8 @@ data class CompoundShapes(
     val mode: String,
     val fillRule: String,
     val errorCode: String?,
+    val activeSubshapeWasDiamond: Boolean,
+    val badgeIsCombination: Boolean,
     val previewPng: ByteBuffer,
 )
 
@@ -35,13 +37,11 @@ suspend fun compoundShapes(engine: Engine): CompoundShapes {
     // highlight-android-create-compound
     // A graphic block draws the outline of its compound shape with its fill
     val badge = engine.block.create(DesignBlockType.Graphic)
-    val badgeFill = engine.block.createFill(FillType.Color)
-    engine.block.setColor(
-        block = badgeFill,
-        property = "fill/color/value",
-        value = Color.fromRGBA(r = 0.2F, g = 0.4F, b = 0.9F, a = 1F),
+    engine.block.setFill(block = badge, fill = engine.block.createFill(FillType.Color))
+    engine.block.setFillSolidColor(
+        block = badge,
+        color = Color.fromRGBA(r = 0.2F, g = 0.4F, b = 0.9F, a = 1F),
     )
-    engine.block.setFill(block = badge, fill = badgeFill)
     engine.block.setWidth(block = badge, value = 300F)
     engine.block.setHeight(block = badge, value = 300F)
     engine.block.setPositionX(block = badge, value = 75F)
@@ -89,24 +89,27 @@ suspend fun compoundShapes(engine: Engine): CompoundShapes {
     // [circle, dot, diamond]
     val subshapesAfterInsert = engine.block.getSubshapes(compound)
 
+    // Put a star in the place of the dot
+    val star = engine.block.createShape(ShapeType.Star)
+    engine.block.replaceSubshape(subshapeBlock = dot, newSubshapeBlock = star)
+    engine.block.destroy(dot)
+
     // Removing a subshape does not destroy it
     engine.block.removeSubshape(block = compound, index = 1)
-    val removedSubshapeIsValid = engine.block.isValid(dot)
+    val removedSubshapeIsValid = engine.block.isValid(star)
     Log.i(TAG, "$subshapesAfterInsert, removed subshape is valid: $removedSubshapeIsValid")
-    engine.block.destroy(dot)
+    engine.block.destroy(star)
     // highlight-android-reorder
     val subshapesAfterRemove = engine.block.getSubshapes(compound)
 
     // highlight-android-fill-rule
     // Two overlapping squares in Merge mode. EvenOdd makes the overlap a hole.
     val squares = engine.block.create(DesignBlockType.Graphic)
-    val squaresFill = engine.block.createFill(FillType.Color)
-    engine.block.setColor(
-        block = squaresFill,
-        property = "fill/color/value",
-        value = Color.fromRGBA(r = 0.95F, g = 0.5F, b = 0.1F, a = 1F),
+    engine.block.setFill(block = squares, fill = engine.block.createFill(FillType.Color))
+    engine.block.setFillSolidColor(
+        block = squares,
+        color = Color.fromRGBA(r = 0.95F, g = 0.5F, b = 0.1F, a = 1F),
     )
-    engine.block.setFill(block = squares, fill = squaresFill)
     engine.block.setWidth(block = squares, value = 300F)
     engine.block.setHeight(block = squares, value = 300F)
     engine.block.setPositionX(block = squares, value = 425F)
@@ -145,6 +148,22 @@ suspend fun compoundShapes(engine: Engine): CompoundShapes {
     )
     // highlight-android-animate-subshape
 
+    // highlight-android-edit-subshape
+    // Select the badge and let the selection handles move, resize and rotate
+    // the diamond. The badge stays in place.
+    engine.block.setActiveSubshape(block = badge, subshapeBlock = diamond)
+    val activeSubshape = engine.block.getActiveSubshape(block = badge) // diamond
+
+    // Edit the whole badge again
+    engine.block.setActiveSubshape(block = badge, subshapeBlock = null)
+    // highlight-android-edit-subshape
+
+    // highlight-android-combination
+    // A graphic block with a compound shape is a combination
+    val badgeIsCombination = engine.block.isCombination(badge)
+    Log.i(TAG, "The badge is a combination: $badgeIsCombination")
+    // highlight-android-combination
+
     // highlight-android-errors
     val line = engine.block.createShape(ShapeType.Line)
     val errorCode = try {
@@ -168,6 +187,8 @@ suspend fun compoundShapes(engine: Engine): CompoundShapes {
         mode = engine.block.getEnum(block = compound, property = "shape/compound/mode"),
         fillRule = engine.block.getEnum(block = squaresCompound, property = "shape/compound/fillRule"),
         errorCode = errorCode,
+        activeSubshapeWasDiamond = activeSubshape == diamond,
+        badgeIsCombination = badgeIsCombination,
         previewPng = previewPng,
     )
 }

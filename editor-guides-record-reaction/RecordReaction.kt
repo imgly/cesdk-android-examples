@@ -94,7 +94,7 @@ suspend fun createReactionVideoScene(
     // highlight-android-build-scene
 
     // highlight-android-sync-duration
-    val baseFill = engine.block.getFill(baseVideoBlock)
+    val baseFill = checkNotNull(engine.block.getFill(baseVideoBlock))
     engine.block.forceLoadAVResource(baseFill)
     val baseDurationSeconds = engine.block.getAVResourceTotalDuration(baseFill)
 

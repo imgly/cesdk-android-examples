@@ -34,6 +34,8 @@ data class BlurEffects(
     val replacementBlurRadius: Float,
     val oldBlurValidAfterDestroy: Boolean,
     val badgeBlurMode: String,
+    val textSupportsLinearBlur: Boolean,
+    val textBlurType: String,
     val previewPng: ByteBuffer,
 )
 
@@ -85,7 +87,7 @@ suspend fun blurEffects(engine: Engine): BlurEffects {
     // highlight-android-apply-blur
 
     // highlight-android-read-blur
-    val appliedBlur = engine.block.getBlur(block = imageBlock)
+    val appliedBlur = checkNotNull(engine.block.getBlur(block = imageBlock))
     val radialBlurType = engine.block.getType(block = appliedBlur)
     val radialBlurRadius = engine.block.getFloat(
         block = appliedBlur,
@@ -130,12 +132,12 @@ suspend fun blurEffects(engine: Engine): BlurEffects {
     engine.block.setBlurEnabled(block = secondaryBlock, enabled = true)
     engine.block.setBlurEnabled(block = page, enabled = true)
 
-    val pageSharedBlur = engine.block.getBlur(block = page)
-    val secondarySharedBlur = engine.block.getBlur(block = secondaryBlock)
+    val pageSharedBlur = checkNotNull(engine.block.getBlur(block = page))
+    val secondarySharedBlur = checkNotNull(engine.block.getBlur(block = secondaryBlock))
     // highlight-android-share-blur
 
     // highlight-android-replace-blur
-    val oldBlur = engine.block.getBlur(block = imageBlock)
+    val oldBlur = checkNotNull(engine.block.getBlur(block = imageBlock))
     val linearBlur = engine.block.createBlur(type = BlurType.Linear)
     engine.block.setFloat(block = linearBlur, property = "blur/linear/blurRadius", value = 30F)
     engine.block.setFloat(block = linearBlur, property = "blur/linear/x1", value = 0F)
@@ -144,7 +146,7 @@ suspend fun blurEffects(engine: Engine): BlurEffects {
     engine.block.setFloat(block = linearBlur, property = "blur/linear/y2", value = 0.5F)
     engine.block.setBlur(block = imageBlock, blurBlock = linearBlur)
     engine.block.setBlurEnabled(block = imageBlock, enabled = true)
-    val replacementBlur = engine.block.getBlur(block = imageBlock)
+    val replacementBlur = checkNotNull(engine.block.getBlur(block = imageBlock))
     engine.block.destroy(block = oldBlur)
     val oldBlurValidAfterDestroy = engine.block.isValid(block = oldBlur)
     // highlight-android-replace-blur
@@ -171,6 +173,20 @@ suspend fun blurEffects(engine: Engine): BlurEffects {
     val badgeBlurMode = engine.block.getEnum(block = badgeBlur, property = "blur/uniform/mode")
     // highlight-android-block-mode
 
+    // highlight-android-text-blur
+    val text = engine.block.create(DesignBlockType.Text)
+    engine.block.replaceText(block = text, text = "Out of focus")
+    engine.block.appendChild(parent = page, child = text)
+    // A text accepts every blur type, and the blur covers its whole rendering
+    val textSupportsLinearBlur = engine.block.supportsBlurType(block = text, type = BlurType.Linear)
+    if (engine.block.supportsBlurType(block = text, type = BlurType.Uniform)) {
+        val textBlur = engine.block.createBlur(type = BlurType.Uniform)
+        engine.block.setFloat(block = textBlur, property = "blur/uniform/intensity", value = 0.2F)
+        engine.block.setBlur(block = text, blurBlock = textBlur)
+        engine.block.setBlurEnabled(block = text, enabled = true)
+    }
+    // highlight-android-text-blur
+
     return BlurEffects(
         pageSupportsBlur = pageSupportsBlur,
         imageSupportsBlur = imageSupportsBlur,
@@ -192,6 +208,8 @@ suspend fun blurEffects(engine: Engine): BlurEffects {
         replacementBlurRadius = engine.block.getFloat(block = replacementBlur, property = "blur/linear/blurRadius"),
         oldBlurValidAfterDestroy = oldBlurValidAfterDestroy,
         badgeBlurMode = badgeBlurMode,
+        textSupportsLinearBlur = textSupportsLinearBlur,
+        textBlurType = engine.block.getType(block = checkNotNull(engine.block.getBlur(block = text))),
         previewPng = previewPng,
     )
 }

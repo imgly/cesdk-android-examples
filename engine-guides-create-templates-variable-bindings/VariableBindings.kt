@@ -84,8 +84,8 @@ suspend fun variableBindings(engine: Engine): VariableBindings {
     engine.block.setPositionX(block = card, value = 40F)
     engine.block.setPositionY(block = card, value = 40F)
     engine.block.appendChild(parent = page, child = card)
-    val cardFill = engine.block.getFill(block = card)
-    val cardShape = engine.block.getShape(block = card)
+    val cardFill = checkNotNull(engine.block.getFill(block = card))
+    val cardShape = checkNotNull(engine.block.getShape(block = card))
 
     // An image with an image fill
     val image = engine.block.create(DesignBlockType.Graphic)

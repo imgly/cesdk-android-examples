@@ -50,13 +50,13 @@ fun usingShapes(
     // highlight-setShape
     engine.block.setShape(graphic, shape = rectShape)
     // highlight-getShape
-    val shape = engine.block.getShape(graphic)
+    val shape = checkNotNull(engine.block.getShape(graphic))
     val shapeType = engine.block.getType(shape)
     // highlight-getShape
 
     // highlight-replaceShape
     val starShape = engine.block.createShape(ShapeType.Star)
-    engine.block.destroy(engine.block.getShape(graphic))
+    engine.block.getShape(graphic)?.let { engine.block.destroy(it) }
     engine.block.setShape(graphic, shape = starShape)
     // The following line would also destroy the currently attached starShape
     // engine.block.destroy(graphic)

@@ -2,28 +2,26 @@ import kotlinx.coroutines.withContext
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
 import ly.img.engine.FillType
-import ly.img.engine.SceneLayout
+import ly.img.engine.SceneAutoLayoutDirection
 import ly.img.engine.ShapeType
 
 suspend fun multiPage(engine: Engine) = withContext(engine.dispatcher) {
     // highlight-android-create-scene
-    // Create a scene with HorizontalStack layout.
-    engine.scene.create(sceneLayout = SceneLayout.HORIZONTAL_STACK)
-
-    // Get the stack container that owns pages in stack layouts.
-    val stack = engine.block.findByType(DesignBlockType.Stack).first()
+    // Create a scene that arranges its pages from left to right.
+    val scene = engine.scene.create()
+    engine.scene.setAutoLayout(scene, direction = SceneAutoLayoutDirection.HORIZONTAL)
 
     // Create the first page.
     val firstPage = engine.block.create(DesignBlockType.Page)
     engine.block.setWidth(firstPage, value = 800F)
     engine.block.setHeight(firstPage, value = 600F)
-    engine.block.appendChild(parent = stack, child = firstPage)
+    engine.block.appendChild(parent = scene, child = firstPage)
     // highlight-android-create-scene
 
     // highlight-android-stack-spacing
     // Add spacing between pages (20 pixels in screen space).
-    engine.block.setFloat(stack, property = "stack/spacing", value = 20F)
-    engine.block.setBoolean(stack, property = "stack/spacingInScreenspace", value = true)
+    engine.block.setFloat(scene, property = "scene/pageSpacing", value = 20F)
+    engine.block.setBoolean(scene, property = "scene/pageSpacingInScreenspace", value = true)
     // highlight-android-stack-spacing
 
     // Add content to the first page.
@@ -47,7 +45,7 @@ suspend fun multiPage(engine: Engine) = withContext(engine.dispatcher) {
     val secondPage = engine.block.create(DesignBlockType.Page)
     engine.block.setWidth(secondPage, value = 800F)
     engine.block.setHeight(secondPage, value = 600F)
-    engine.block.appendChild(parent = stack, child = secondPage)
+    engine.block.appendChild(parent = scene, child = secondPage)
 
     // Add a different image to the second page.
     val imageBlock2 = engine.block.create(DesignBlockType.Graphic)
@@ -81,7 +79,7 @@ suspend fun multiPage(engine: Engine) = withContext(engine.dispatcher) {
     // highlight-android-duplicate-page
 
     // highlight-android-reorder-delete-pages
-    engine.block.insertChild(parent = stack, child = secondPage, index = 0)
+    engine.block.insertChild(parent = scene, child = secondPage, index = 0)
 
     if (engine.scene.getPages().size > 1) {
         engine.block.destroy(duplicatedPage)

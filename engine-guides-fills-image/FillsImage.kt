@@ -69,7 +69,7 @@ suspend fun fillsImage(engine: Engine): FillsImage {
     check(engine.block.getType(imageFill) == FillType.Image.key)
 
     // highlight-android-get-current-fill
-    val currentFill = engine.block.getFill(imageBlock)
+    val currentFill = checkNotNull(engine.block.getFill(imageBlock))
     val imageFillType = engine.block.getType(currentFill)
     val currentImageUri = engine.block.getUri(
         block = currentFill,
