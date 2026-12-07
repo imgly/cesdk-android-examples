@@ -237,13 +237,13 @@ suspend fun createShapes(engine: Engine): DesignBlock {
     check(engine.block.getFloat(roundedRectShape, property = "shape/rect/cornerRadiusTL") == 5F)
 
     // highlight-android-retrieve-shape
-    val currentShape = engine.block.getShape(rectGraphic)
+    val currentShape = checkNotNull(engine.block.getShape(rectGraphic))
     val currentShapeType = ShapeType.get(engine.block.getType(currentShape))
     // highlight-android-retrieve-shape
     check(currentShapeType == ShapeType.Rect)
 
     // highlight-android-replace-shape
-    val oldShape = engine.block.getShape(rectGraphic)
+    val oldShape = checkNotNull(engine.block.getShape(rectGraphic))
     val newShape = engine.block.createShape(ShapeType.Ellipse)
 
     engine.block.setShape(rectGraphic, shape = newShape)

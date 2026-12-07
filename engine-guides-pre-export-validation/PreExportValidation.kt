@@ -229,8 +229,7 @@ private fun isPlaceholderFilled(
 ): Boolean {
     if (!engine.block.supportsFill(block)) return false
 
-    val fill = engine.block.getFill(block)
-    if (!engine.block.isValid(fill)) return false
+    val fill = engine.block.getFill(block) ?: return false
     if (engine.block.getType(fill) != FillType.Image.key) return true
 
     return engine.block.getUri(

@@ -5,7 +5,7 @@ import ly.img.engine.Color
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
 import ly.img.engine.FillType
-import ly.img.engine.SceneLayout
+import ly.img.engine.SceneAutoLayoutDirection
 import ly.img.engine.ShapeType
 
 fun layout(
@@ -17,27 +17,24 @@ fun layout(
     engine.bindOffscreen(width = 1080, height = 1920)
 
     // highlight-android-vertical-stack
-    // Create a scene with VerticalStack layout. Pages appended to the stack
-    // container arrange top-to-bottom automatically.
-    engine.scene.create(sceneLayout = SceneLayout.VERTICAL_STACK)
-
-    // Get the stack container that was created with the scene.
-    val stack = engine.block.findByType(DesignBlockType.Stack).first()
+    // Create a scene that arranges its pages from top to bottom.
+    val scene = engine.scene.create()
+    engine.scene.setAutoLayout(scene, direction = SceneAutoLayoutDirection.VERTICAL)
 
     // Create two pages that will stack vertically.
     val page1 = engine.block.create(DesignBlockType.Page)
     engine.block.setWidth(page1, value = 400F)
     engine.block.setHeight(page1, value = 300F)
-    engine.block.appendChild(parent = stack, child = page1)
+    engine.block.appendChild(parent = scene, child = page1)
 
     val page2 = engine.block.create(DesignBlockType.Page)
     engine.block.setWidth(page2, value = 400F)
     engine.block.setHeight(page2, value = 300F)
-    engine.block.appendChild(parent = stack, child = page2)
+    engine.block.appendChild(parent = scene, child = page2)
 
     // Configure spacing between stacked pages.
-    engine.block.setFloat(stack, property = "stack/spacing", value = 20F)
-    engine.block.setBoolean(stack, property = "stack/spacingInScreenspace", value = true)
+    engine.block.setFloat(scene, property = "scene/pageSpacing", value = 20F)
+    engine.block.setBoolean(scene, property = "scene/pageSpacingInScreenspace", value = true)
     // highlight-android-vertical-stack
 
     // highlight-android-add-blocks
@@ -75,21 +72,21 @@ fun layout(
     // highlight-android-add-blocks
 
     // highlight-android-horizontal-stack
-    // Switch to a horizontal stack. Existing pages reposition left-to-right.
-    engine.scene.setLayout(SceneLayout.HORIZONTAL_STACK)
+    // Arrange the pages from left to right. Existing pages move to their new positions.
+    engine.scene.setAutoLayout(scene, direction = SceneAutoLayoutDirection.HORIZONTAL)
 
     // Verify the layout type.
-    val currentLayout = engine.scene.getLayout()
+    val currentLayout = engine.scene.getAutoLayout(scene)
     println("Current layout: $currentLayout")
     // highlight-android-horizontal-stack
 
     // highlight-android-add-page
-    // Append a new page to the existing stack. It snaps to the end with the
+    // Append a new page to the scene. It goes to the end with the
     // configured spacing.
     val page3 = engine.block.create(DesignBlockType.Page)
     engine.block.setWidth(page3, value = 400F)
     engine.block.setHeight(page3, value = 300F)
-    engine.block.appendChild(parent = stack, child = page3)
+    engine.block.appendChild(parent = scene, child = page3)
 
     // Add content to the new page.
     val block3 = engine.block.create(DesignBlockType.Graphic)
@@ -109,27 +106,27 @@ fun layout(
 
     // highlight-android-reorder
     // Move page3 to the first position using insertChild.
-    engine.block.insertChild(parent = stack, child = page3, index = 0)
+    engine.block.insertChild(parent = scene, child = page3, index = 0)
 
     // Verify the new order.
-    val pageOrder = engine.block.getChildren(stack)
+    val pageOrder = engine.scene.getPages()
     println("Page order after reordering: $pageOrder")
     // highlight-android-reorder
 
     // highlight-android-spacing
     // Update the spacing between stacked pages.
-    engine.block.setFloat(stack, property = "stack/spacing", value = 40F)
+    engine.block.setFloat(scene, property = "scene/pageSpacing", value = 40F)
 
     // Verify the spacing value.
-    val updatedSpacing = engine.block.getFloat(stack, property = "stack/spacing")
+    val updatedSpacing = engine.block.getFloat(scene, property = "scene/pageSpacing")
     println("Updated spacing: $updatedSpacing")
     // highlight-android-spacing
 
     // highlight-android-free-layout
-    // Switch back to a free layout to position pages manually.
-    engine.scene.setLayout(SceneLayout.FREE)
+    // Switch back to free placement to position pages manually.
+    engine.scene.setAutoLayout(scene, direction = null)
 
-    // Position a page directly; stacks no longer manage placement.
+    // Position a page directly; the scene no longer arranges it.
     val page = engine.block.findByType(DesignBlockType.Page).first()
     engine.block.setPositionX(page, value = 100F)
     engine.block.setPositionY(page, value = 200F)

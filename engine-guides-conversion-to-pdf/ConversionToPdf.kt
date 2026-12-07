@@ -7,7 +7,7 @@ import ly.img.engine.Engine
 import ly.img.engine.ExportOptions
 import ly.img.engine.FillType
 import ly.img.engine.MimeType
-import ly.img.engine.SceneLayout
+import ly.img.engine.SceneAutoLayoutDirection
 import java.io.File
 import java.nio.ByteBuffer
 
@@ -43,12 +43,12 @@ suspend fun conversionToPdf(
     // highlight-android-conversion-to-pdf-single-image
 
     // highlight-android-conversion-to-pdf-multi-image
-    val stackedScene = engine.scene.create(sceneLayout = SceneLayout.VERTICAL_STACK)
-    val stack = engine.block.findByType(DesignBlockType.Stack).first()
+    val stackedScene = engine.scene.create()
+    engine.scene.setAutoLayout(stackedScene, direction = SceneAutoLayoutDirection.VERTICAL)
 
     imageUris.forEach { imageUri ->
         val page = engine.block.create(DesignBlockType.Page)
-        engine.block.appendChild(parent = stack, child = page)
+        engine.block.appendChild(parent = stackedScene, child = page)
 
         val imageFill = engine.block.createFill(FillType.Image)
         engine.block.setUri(

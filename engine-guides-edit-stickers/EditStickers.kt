@@ -46,7 +46,7 @@ suspend fun editStickers(engine: Engine): EditStickersResult {
     engine.block.appendChild(parent = page, child = sticker)
 
     // highlight-android-replace-image
-    val fill = engine.block.getFill(block = sticker)
+    val fill = checkNotNull(engine.block.getFill(block = sticker))
     val replacementUri = Uri.parse(
         "file:///android_asset/imgly-assets/" +
             "ly.img.sticker/images/emoticons/imgly_sticker_emoticons_blush.svg",

@@ -1,6 +1,8 @@
+import android.net.Uri
 import android.util.Log
 import ly.img.engine.AnimationEasingType
 import ly.img.engine.Color
+import ly.img.engine.ContentFillMode
 import ly.img.engine.DesignBlock
 import ly.img.engine.DesignBlockType
 import ly.img.engine.DiscreteValue
@@ -12,6 +14,7 @@ import ly.img.engine.KeyframeEasing
 import ly.img.engine.KeyframeValue
 import ly.img.engine.MimeType
 import ly.img.engine.ShapeType
+import ly.img.engine.TimeBase
 import ly.img.engine.TrackMode
 import ly.img.engine.Vector2
 import java.nio.ByteBuffer
@@ -56,8 +59,8 @@ suspend fun keyframes(engine: Engine): Keyframes {
     engine.block.setDuration(block = block, duration = 5.0)
 
     // The fill and the shape own their properties and their keyframes
-    val fill = engine.block.getFill(block = block)
-    val shape = engine.block.getShape(block = block)
+    val fill = checkNotNull(engine.block.getFill(block = block))
+    val shape = checkNotNull(engine.block.getShape(block = block))
     // highlight-android-create-block
 
     // highlight-android-check-animatable
@@ -151,13 +154,8 @@ suspend fun keyframes(engine: Engine): Keyframes {
     // `position/y` together, and the tangents bend the path upward.
     val dot = engine.block.create(DesignBlockType.Graphic)
     engine.block.setShape(block = dot, shape = engine.block.createShape(ShapeType.Ellipse))
-    val dotFill = engine.block.createFill(FillType.Color)
-    engine.block.setColor(
-        block = dotFill,
-        property = "fill/color/value",
-        value = Color.fromRGBA(r = 0.9F, g = 0.2F, b = 0.4F, a = 1F),
-    )
-    engine.block.setFill(block = dot, fill = dotFill)
+    engine.block.setFill(block = dot, fill = engine.block.createFill(FillType.Color))
+    engine.block.setFillSolidColor(block = dot, color = Color.fromRGBA(r = 0.9F, g = 0.2F, b = 0.4F, a = 1F))
     engine.block.setWidth(block = dot, value = 120F)
     engine.block.setHeight(block = dot, value = 120F)
     engine.block.appendChild(parent = page, child = dot)
@@ -232,13 +230,8 @@ suspend fun keyframes(engine: Engine): Keyframes {
     // A bar on a wavy path turns to follow the direction of its motion
     val arrow = engine.block.create(DesignBlockType.Graphic)
     engine.block.setShape(block = arrow, shape = engine.block.createShape(ShapeType.Rect))
-    val arrowFill = engine.block.createFill(FillType.Color)
-    engine.block.setColor(
-        block = arrowFill,
-        property = "fill/color/value",
-        value = Color.fromRGBA(r = 0.1F, g = 0.6F, b = 0.3F, a = 1F),
-    )
-    engine.block.setFill(block = arrow, fill = arrowFill)
+    engine.block.setFill(block = arrow, fill = engine.block.createFill(FillType.Color))
+    engine.block.setFillSolidColor(block = arrow, color = Color.fromRGBA(r = 0.1F, g = 0.6F, b = 0.3F, a = 1F))
     engine.block.setWidth(block = arrow, value = 160F)
     engine.block.setHeight(block = arrow, value = 40F)
     engine.block.appendChild(parent = page, child = arrow)
@@ -267,13 +260,8 @@ suspend fun keyframes(engine: Engine): Keyframes {
     // arrow's local space, so it moves and turns with the arrow.
     val rider = engine.block.create(DesignBlockType.Graphic)
     engine.block.setShape(block = rider, shape = engine.block.createShape(ShapeType.Rect))
-    val riderFill = engine.block.createFill(FillType.Color)
-    engine.block.setColor(
-        block = riderFill,
-        property = "fill/color/value",
-        value = Color.fromRGBA(r = 0.95F, g = 0.7F, b = 0.1F, a = 1F),
-    )
-    engine.block.setFill(block = rider, fill = riderFill)
+    engine.block.setFill(block = rider, fill = engine.block.createFill(FillType.Color))
+    engine.block.setFillSolidColor(block = rider, color = Color.fromRGBA(r = 0.95F, g = 0.7F, b = 0.1F, a = 1F))
     engine.block.setWidth(block = rider, value = 40F)
     engine.block.setHeight(block = rider, value = 40F)
     engine.block.setPositionX(block = rider, value = 170F)
@@ -360,5 +348,112 @@ suspend fun keyframes(engine: Engine): Keyframes {
         transformParentErrorCode = transformParentErrorCode,
         errorCode = errorCode,
         previewPng = previewPng,
+    )
+}
+
+data class KeyframesFollowVideo(
+    val timeBase: TimeBase,
+    val videoSecondAtHalfTime: Double,
+    val timeOfKeyframe: Float,
+    val scaleX: Float,
+    val panKeyframeCount: Int,
+)
+
+suspend fun keyframesFollowVideo(engine: Engine): KeyframesFollowVideo {
+    val scene = engine.scene.create()
+    val page = engine.block.create(DesignBlockType.Page)
+    engine.block.setWidth(block = page, value = 1920F)
+    engine.block.setHeight(block = page, value = 1080F)
+    engine.block.appendChild(parent = scene, child = page)
+
+    // highlight-android-video-clip
+    // A 9:16 clip that shows a 16:9 video
+    val clip = engine.block.create(DesignBlockType.Graphic)
+    engine.block.setShape(block = clip, shape = engine.block.createShape(ShapeType.Rect))
+    val videoFill = engine.block.createFill(FillType.Video)
+    engine.block.setUri(
+        block = videoFill,
+        property = "fill/video/fileURI",
+        value = Uri.parse("https://img.ly/static/ubq_video_samples/bbb.mp4"),
+    )
+    engine.block.setFill(block = clip, fill = videoFill)
+    engine.block.setWidth(block = clip, value = 270F)
+    engine.block.setHeight(block = clip, value = 480F)
+    engine.block.setPositionX(block = clip, value = 1620F)
+    engine.block.setPositionY(block = clip, value = 300F)
+    engine.block.appendChild(parent = page, child = clip)
+    engine.block.setDuration(block = clip, duration = 5.0)
+
+    // The keyframes can follow the video only once it is loaded
+    engine.block.forceLoadAVResource(block = videoFill)
+    // Crop keeps the crop that Cover gave the video, so keyframes can move it
+    engine.block.setContentFillMode(block = clip, mode = ContentFillMode.CROP)
+    // highlight-android-video-clip
+
+    // highlight-android-time-base
+    // The clock switches only on a block with keyframes, so start the crop
+    // track with one keyframe that holds the current crop
+    val startX = engine.block.getCropTranslationX(block = clip)
+    engine.block.setKeyframes(
+        block = clip,
+        property = "crop/translationX",
+        keyframes = listOf(Keyframe(time = 0F, value = KeyframeValue.Float(startX))),
+    )
+    engine.block.setKeyframeTimeBase(block = clip, timeBase = TimeBase.MEDIA)
+    // MEDIA
+    val timeBase = engine.block.getKeyframeTimeBase(block = clip)
+    Log.i(TAG, "time base: $timeBase")
+    // highlight-android-time-base
+
+    // highlight-android-time-conversion
+    // The keyframe time that the clip shows halfway through its playback
+    val keyframeTime = engine.block.getKeyframeTimeAt(block = clip, time = 0.5F)
+    val videoDuration = engine.block.getAVResourceTotalDuration(block = videoFill)
+    // About 2.5, a second of the video
+    val videoSecondAtHalfTime = keyframeTime * videoDuration
+
+    // The playback time, from 0 to 1, that shows this keyframe time: 0.5
+    val timeOfKeyframe = engine.block.getTimeOfKeyframe(block = clip, keyframeTime = keyframeTime)
+    Log.i(TAG, "video second: $videoSecondAtHalfTime, playback time: $timeOfKeyframe")
+    // highlight-android-time-conversion
+
+    // highlight-android-crop-pan-formula
+    // Cover fits the video to the frame's height, so crop/scaleY is 1 and
+    // crop/scaleX is about 3.16: the video is 3.16 frames wide
+    val scaleX = engine.block.getCropScaleX(block = clip)
+
+    // The crop translation that puts focus, from 0 to 1 across the video,
+    // in the center of the frame. The clamp keeps the frame covered.
+    fun centerOn(
+        focus: Float,
+        scale: Float,
+    ) = minOf(0F, maxOf(1F - scale, 0.5F - focus * scale))
+    // highlight-android-crop-pan-formula
+
+    // highlight-android-crop-pan-tracking
+    // Tracking data: one focus point per video frame at 30 fps. Here, a
+    // subject crosses the video from left to right in its first 5 seconds.
+    val tracking = (0..150).map { frame -> Pair(frame / 30.0, 0.1F + 0.8F * frame / 150F) }
+
+    // Keep every 10th point, which gives 3 keyframes per second
+    val panKeyframes = tracking
+        .filterIndexed { frame, _ -> frame % 10 == 0 }
+        .map { (second, x) ->
+            Keyframe(
+                time = (second / videoDuration).toFloat(),
+                value = KeyframeValue.Float(centerOn(x, scaleX)),
+            )
+        }
+    engine.block.setKeyframes(block = clip, property = "crop/translationX", keyframes = panKeyframes)
+    // 16
+    val panKeyframeCount = engine.block.getKeyframes(block = clip, property = "crop/translationX").size
+    // highlight-android-crop-pan-tracking
+
+    return KeyframesFollowVideo(
+        timeBase = timeBase,
+        videoSecondAtHalfTime = videoSecondAtHalfTime,
+        timeOfKeyframe = timeOfKeyframe,
+        scaleX = scaleX,
+        panKeyframeCount = panKeyframeCount,
     )
 }

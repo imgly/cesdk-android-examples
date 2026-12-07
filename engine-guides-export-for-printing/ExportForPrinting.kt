@@ -82,11 +82,18 @@ suspend fun exportForPrinting(
     )
     if (synchronizeHeadlessSmokeExport) synchronizeHeadlessExport()
 
+    val documentInfoPdf = exportDocumentInfoPdf(
+        engine = engine,
+        page = page,
+    )
+    if (synchronizeHeadlessSmokeExport) synchronizeHeadlessExport()
+
     return mapOf(
         "highCompatibility" to highCompatibilityPdf,
         "standard" to standardPdf,
         "underlayer" to underlayerPdf,
         "targetSize" to sizedPdf,
+        "documentInfo" to documentInfoPdf,
     )
 }
 
@@ -185,6 +192,30 @@ private suspend fun exportTargetSizePdf(
 
     check(sizedPdf.hasRemaining()) { "Target-size PDF export is empty" }
     return sizedPdf
+}
+
+private suspend fun exportDocumentInfoPdf(
+    engine: Engine,
+    page: DesignBlock,
+): ByteBuffer {
+    // highlight-android-document-info
+    // Empty values keep the defaults: the block name as Title and IMG.LY as Creator.
+    val documentInfoOptions = ExportOptions(
+        pdfTitle = "Spring Flyer",
+        pdfCreator = "My Print App",
+        pdfAuthor = "Jane Doe",
+        pdfSubject = "Flyer for the spring sale",
+        pdfKeywords = "flyer, spring, sale",
+    )
+    val documentInfoPdf = engine.block.export(
+        block = page,
+        mimeType = MimeType.PDF,
+        options = documentInfoOptions,
+    )
+    // highlight-android-document-info
+
+    check(documentInfoPdf.hasRemaining()) { "Document information PDF export is empty" }
+    return documentInfoPdf
 }
 
 private suspend fun synchronizeHeadlessExport() {

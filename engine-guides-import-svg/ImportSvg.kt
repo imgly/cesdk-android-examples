@@ -44,7 +44,7 @@ fun importSvg(engine: Engine): DesignBlock {
     Log.i(TAG, "The import returned a group: $isGroup")
     val (circle, star, line) = engine.block.getChildren(badge)
     listOf(circle, star, line).forEach { child ->
-        val shape = engine.block.getShape(child)
+        val shape = checkNotNull(engine.block.getShape(child))
         val isVectorPath = engine.block.getType(shape) == ShapeType.VectorPath.key
         Log.i(TAG, "The child has a vector path shape: $isVectorPath")
     }

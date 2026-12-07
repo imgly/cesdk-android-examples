@@ -260,8 +260,7 @@ suspend fun cancelFilmstripEarly(
         ).collect {
             received += 1
             // There is no cancel method on the API. Cancelling the collecting coroutine closes the
-            // Flow, so the collector gets no frame after the 10th. A video fill that is already
-            // decoding still decodes its remaining frames in the engine.
+            // Flow, so the collector gets no frame after the 10th, and the engine stops decoding them.
             if (received == 10) cancel()
         }
     }

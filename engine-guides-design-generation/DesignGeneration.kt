@@ -86,7 +86,7 @@ suspend fun designGeneration(
     val imageBlock = checkNotNull(imageBlocks.singleOrNull()) {
         "Template must contain exactly one block named '$imageBlockName'."
     }
-    val imageFill = engine.block.getFill(block = imageBlock)
+    val imageFill = checkNotNull(engine.block.getFill(block = imageBlock))
     val imageFillType = engine.block.getType(block = imageFill)
     check(imageFillType == FillType.Image.key) {
         "Block '$imageBlockName' must use an image fill."

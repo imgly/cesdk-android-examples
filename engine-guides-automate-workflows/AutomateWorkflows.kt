@@ -417,7 +417,7 @@ private suspend fun exportAutomationJob(
     engine.variable.set(key = "cta", value = job.cta)
 
     val heroImage = engine.block.findByName(name = "hero-image").first()
-    val heroFill = engine.block.getFill(heroImage)
+    val heroFill = checkNotNull(engine.block.getFill(heroImage))
     engine.block.setString(
         block = heroFill,
         property = "fill/image/imageFileURI",

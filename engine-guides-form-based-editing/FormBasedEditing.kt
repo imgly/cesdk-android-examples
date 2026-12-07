@@ -101,7 +101,7 @@ suspend fun formBasedEditing(engine: Engine): FormBasedEditingResult {
     val heroPlaceholder = imagePlaceholders.first { block ->
         engine.block.getName(block) == "hero-image"
     }
-    val currentHeroFill = engine.block.getFill(heroPlaceholder)
+    val currentHeroFill = checkNotNull(engine.block.getFill(heroPlaceholder))
     val initialHeroImageUri = engine.block.getUri(
         block = currentHeroFill,
         property = "fill/image/imageFileURI",
@@ -134,7 +134,7 @@ suspend fun formBasedEditing(engine: Engine): FormBasedEditingResult {
     // highlight-android-update-variables
 
     // highlight-android-replace-placeholder
-    val updatedHeroFill = engine.block.getFill(heroPlaceholder)
+    val updatedHeroFill = checkNotNull(engine.block.getFill(heroPlaceholder))
     engine.block.setUri(
         block = updatedHeroFill,
         property = "fill/image/imageFileURI",

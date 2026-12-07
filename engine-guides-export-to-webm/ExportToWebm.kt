@@ -1,6 +1,7 @@
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import ly.img.engine.AV1EncodingMode
 import ly.img.engine.AudioCodec
 import ly.img.engine.Color
 import ly.img.engine.DesignBlock
@@ -26,6 +27,7 @@ suspend fun exportToWebm(engine: Engine): WebmExportResult = withContext(Dispatc
 
     val defaultExport = exportWebm(engine, page, pageDuration)
     val codecExport = exportWebmWithCodecs(engine, page, pageDuration)
+    exportWebmWithAv1Quality(engine, page, pageDuration)
     val alphaExport = exportWebmWithAlpha(engine, page, pageDuration)
 
     WebmExportResult(
@@ -84,6 +86,31 @@ suspend fun exportWebmWithCodecs(
     return videoBytes
 }
 // highlight-android-codecs
+
+// highlight-android-av1-mode
+suspend fun exportWebmWithAv1Quality(
+    engine: Engine,
+    page: DesignBlock,
+    pageDuration: Double,
+): ByteBuffer {
+    val options = ExportVideoOptions(
+        videoCodec = VideoCodec.AV1,
+        av1EncodingMode = AV1EncodingMode.QUALITY,
+    )
+
+    val videoBytes = engine.block.exportVideo(
+        block = page,
+        timeOffset = 0.0,
+        duration = pageDuration,
+        mimeType = MimeType.WEBM,
+        progressCallback = {},
+        options = options,
+    )
+
+    check(videoBytes.hasRemaining()) { "AV1 WebM export is empty" }
+    return videoBytes
+}
+// highlight-android-av1-mode
 
 // highlight-android-alpha
 suspend fun exportWebmWithAlpha(

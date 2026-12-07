@@ -135,7 +135,7 @@ private suspend fun <T> resultOf(request: suspend () -> T): Result<T> = try {
 private fun fillTypeOf(
     engine: Engine,
     block: DesignBlock,
-): String? = runCatching { engine.block.getType(engine.block.getFill(block)) }.getOrNull()
+): String? = runCatching { engine.block.getFill(block)?.let { engine.block.getType(it) } }.getOrNull()
 
 /**
  * Selects [block] and moves the playhead to [clipTime] seconds after the block starts on the page.
@@ -184,7 +184,7 @@ private suspend fun clipOf(
     block: DesignBlock,
 ): Result<Clip>? {
     if (fillTypeOf(engine, block) != FillType.Video.key) return null
-    val fill = engine.block.getFill(block)
+    val fill = engine.block.getFill(block) ?: return null
     val uri = engine.block.getString(fill, "fill/video/fileURI").ifEmpty { return null }
     return resultOf { loadedClipOf(engine, block, fill, uri) }
 }
