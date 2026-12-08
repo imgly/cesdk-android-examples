@@ -87,7 +87,7 @@ suspend fun useTemplatesProgrammatically(
         engine.block.setFill(block = imageBlock, fill = imageFill)
         engine.block.appendChild(parent = page, child = imageBlock)
 
-        val placeholderFill = engine.block.getFill(imageBlock)
+        val placeholderFill = checkNotNull(engine.block.getFill(imageBlock))
         if (engine.block.supportsPlaceholderBehavior(placeholderFill)) {
             engine.block.setPlaceholderBehaviorEnabled(block = placeholderFill, enabled = true)
         }

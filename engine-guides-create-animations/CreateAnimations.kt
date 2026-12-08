@@ -133,18 +133,15 @@ fun createAnimations(engine: Engine): CreateAnimations {
     val previousLoop = engine.block.getLoopAnimation(block)
     val spinLoop = engine.block.createAnimation(AnimationType.SpinLoop)
     engine.block.setLoopAnimation(block = block, animation = spinLoop)
-    if (engine.block.isValid(previousLoop)) {
+    if (previousLoop != null) {
         engine.block.destroy(previousLoop)
     }
     // highlight-android-manage-lifecycle
 
-    val attachedIn = engine.block.getInAnimation(block)
-    val attachedOut = engine.block.getOutAnimation(block)
-    val attachedLoop = engine.block.getLoopAnimation(block)
+    val attachedIn = checkNotNull(engine.block.getInAnimation(block))
+    val attachedOut = checkNotNull(engine.block.getOutAnimation(block))
+    val attachedLoop = checkNotNull(engine.block.getLoopAnimation(block))
 
-    check(engine.block.isValid(attachedIn))
-    check(engine.block.isValid(attachedOut))
-    check(engine.block.isValid(attachedLoop))
     check(engine.block.getType(attachedIn) == AnimationType.Slide.key)
     check(engine.block.getType(attachedOut) == AnimationType.Fade.key)
     check(engine.block.getType(attachedLoop) == AnimationType.SpinLoop.key)

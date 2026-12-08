@@ -20,9 +20,11 @@ import ly.img.editor.core.component.rememberSystemCamera
 import ly.img.editor.core.component.rememberSystemGallery
 import ly.img.editor.core.component.rememberTextLibrary
 import ly.img.editor.core.component.rememberVoiceoverRecord
+import ly.img.editor.core.event.EditorEvent
 import ly.img.editor.core.iconpack.AddCameraBackground
 import ly.img.editor.core.iconpack.AddGalleryBackground
 import ly.img.editor.core.iconpack.IconPack
+import ly.img.editor.core.sheet.SheetType
 
 /**
  * The configuration of the component that is displayed as horizontal list of items at the bottom of the editor.
@@ -48,6 +50,14 @@ fun VideoConfigurationBuilder.rememberDock() = Dock.remember {
             add {
                 Dock.Button.rememberSystemGallery {
                     vectorIcon = { IconPack.AddGalleryBackground }
+                    onClick = {
+                        val assetLibrary = requireNotNull(editorContext.configuration.value?.assetLibrary)
+                        editorContext.eventHandler.send(
+                            EditorEvent.Sheet.Open(
+                                SheetType.LibraryAdd(libraryCategory = assetLibrary.gallery(), addToBackgroundTrack = true),
+                            ),
+                        )
+                    }
                 }
             }
             add {

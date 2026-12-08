@@ -52,7 +52,7 @@ suspend fun valueSets(engine: Engine): ValueSets {
     engine.block.setPositionX(block = card, value = 40F)
     engine.block.setPositionY(block = card, value = 40F)
     engine.block.appendChild(parent = page, child = card)
-    val cardFill = engine.block.getFill(block = card)
+    val cardFill = checkNotNull(engine.block.getFill(block = card))
     engine.block.setVariableBinding(block = cardFill, property = "fill/color/value", key = "accent")
 
     val text = engine.block.create(DesignBlockType.Text)

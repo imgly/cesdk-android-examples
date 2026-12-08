@@ -4,6 +4,9 @@ import ly.img.engine.AnimationEasingType
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
 import ly.img.engine.FillType
+import ly.img.engine.Keyframe
+import ly.img.engine.KeyframeEasing
+import ly.img.engine.KeyframeValue
 import ly.img.engine.ShapeType
 import kotlin.math.abs
 
@@ -40,6 +43,30 @@ suspend fun fadeAudio(engine: Engine): FadeResult {
     // highlight-android-fade-out
     engine.block.setAudioFadeOut(block = narration, duration = 3.0)
     // highlight-android-fade-out
+
+    // highlight-ranged-volume
+    val adBreak = engine.block.create(DesignBlockType.Audio)
+    engine.block.appendChild(parent = page, child = adBreak)
+    engine.block.setDuration(block = adBreak, duration = 8.0)
+    engine.block.setUri(
+        block = adBreak,
+        property = "audio/fileURI",
+        value = Uri.parse("https://cdn.img.ly/assets/demo/v1/ly.img.audio/audios/far_from_home.m4a"),
+    )
+    engine.block.forceLoadAVResource(block = adBreak)
+
+    // Mute the 8-second clip from 3 s to 5 s with three Hold keyframes.
+    // Keyframe times are normalized over the block duration: 3 / 8 and 5 / 8.
+    engine.block.setKeyframes(
+        block = adBreak,
+        property = "playback/volume",
+        keyframes = listOf(
+            Keyframe(time = 0F, value = KeyframeValue.Float(1F), easing = KeyframeEasing.Hold),
+            Keyframe(time = 0.375F, value = KeyframeValue.Float(0F), easing = KeyframeEasing.Hold),
+            Keyframe(time = 0.625F, value = KeyframeValue.Float(1F), easing = KeyframeEasing.Hold),
+        ),
+    )
+    // highlight-ranged-volume
 
     // highlight-android-fade-easing
     val backgroundMusic = engine.block.create(DesignBlockType.Audio)

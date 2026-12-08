@@ -63,12 +63,12 @@ suspend fun insertMediaVideos(engine: Engine): InsertMediaVideosResult {
     val videoBlocks = engine.block.findByType(DesignBlockType.Graphic)
         .filter { block ->
             runCatching {
-                val fill = engine.block.getFill(block)
+                val fill = engine.block.getFill(block) ?: return@runCatching false
                 engine.block.getType(fill) == FillType.Video.key
             }.getOrDefault(false)
         }
 
-    val currentFill = engine.block.getFill(videoBlocks.first())
+    val currentFill = checkNotNull(engine.block.getFill(videoBlocks.first()))
     val currentVideoUri = engine.block.getUri(
         block = currentFill,
         property = "fill/video/fileURI",
@@ -89,7 +89,7 @@ suspend fun insertMediaVideos(engine: Engine): InsertMediaVideosResult {
     val remainingVideoBlocks = engine.block.findByType(DesignBlockType.Graphic)
         .filter { block ->
             runCatching {
-                val fill = engine.block.getFill(block)
+                val fill = engine.block.getFill(block) ?: return@runCatching false
                 engine.block.getType(fill) == FillType.Video.key
             }.getOrDefault(false)
         }

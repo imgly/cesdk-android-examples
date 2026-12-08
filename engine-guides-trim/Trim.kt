@@ -46,7 +46,7 @@ suspend fun trimVideoClips(engine: Engine): TrimVideoClipsSummary = withContext(
     engine.scene.createFromVideo(sourceVideoUri)
     val page = engine.scene.getPages().first()
     val videoBlock = engine.block.findByType(DesignBlockType.Graphic).first()
-    val videoFill = engine.block.getFill(videoBlock)
+    val videoFill = checkNotNull(engine.block.getFill(videoBlock))
 
     // highlight-android-load-resource
     engine.block.forceLoadAVResource(block = videoFill)
@@ -112,7 +112,7 @@ suspend fun trimVideoClips(engine: Engine): TrimVideoClipsSummary = withContext(
     val trimmableFills =
         engine.block
             .findByType(DesignBlockType.Graphic)
-            .map(engine.block::getFill)
+            .mapNotNull(engine.block::getFill)
             .filter { fill -> engine.block.supportsTrim(block = fill) }
 
     val loadedFillDurations =

@@ -102,7 +102,8 @@ android {
     sourceSets {
         main {
             def guidePatterns = ['engine-guides-', 'editor-guides-', 'camera-guides-']
-            def blacklist = ['editor-guides-quickstart']
+            // The shader guide runs in a dedicated device test against the local engine.
+            def blacklist = ['editor-guides-quickstart', 'engine-guides-filters-and-effects-custom-shaders']
             def examplesDir = isStandaloneExamplesProject ? "$projectDir/.." : "$projectDir/../../cesdk_android_examples"
             file(examplesDir).listFiles().findAll { file ->
                 file.directory && !blacklist.contains(file.name) && guidePatterns.any { pattern ->

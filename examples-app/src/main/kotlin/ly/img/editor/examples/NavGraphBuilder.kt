@@ -21,6 +21,7 @@ import DataMergeGuideScreen
 import DefaultPanelSolution
 import DesignUnitsScreen
 import EditCaptionsSolution
+import EditorLayoutEditorSolution
 import EditorStateEditorSolution
 import ForceCropEditorSolution
 import ForceTrimVideoSolution
@@ -55,6 +56,7 @@ import ly.img.editor.configuration.apparel.ApparelConfigurationBuilder
 import ly.img.editor.configuration.design.DesignConfigurationBuilder
 import ly.img.editor.configuration.memories.MemoriesApp
 import ly.img.editor.configuration.photo.PhotoConfigurationBuilder
+import ly.img.editor.configuration.photobook.PhotobookApp
 import ly.img.editor.configuration.postcard.PostcardConfigurationBuilder
 import ly.img.editor.configuration.video.VideoConfigurationBuilder
 import ly.img.editor.core.configuration.EditorConfiguration
@@ -154,6 +156,12 @@ fun NavGraphBuilder.build(navController: NavHostController) {
     }
     composable(destination = Destination.GuideTimeline) {
         TimelineCustomizationSolution(
+            license = Secrets.license,
+            onClose = { navController.popBackStack() },
+        )
+    }
+    composable(destination = Destination.GuideEditorLayout) {
+        EditorLayoutEditorSolution(
             license = Secrets.license,
             onClose = { navController.popBackStack() },
         )
@@ -329,6 +337,14 @@ fun NavGraphBuilder.build(navController: NavHostController) {
         // Opens the Memories starter kit through its full picker -> editor flow,
         // identical to the standalone app.
         MemoriesApp(
+            license = Secrets.license,
+            onExit = { navController.popBackStack() },
+        )
+    }
+    composable(destination = Destination.PhotobookEditor) {
+        // Opens the Photobook starter kit through its full "Create new Book" -> editor flow, identical to the
+        // standalone app.
+        PhotobookApp(
             license = Secrets.license,
             onExit = { navController.popBackStack() },
         )

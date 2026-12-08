@@ -5,13 +5,14 @@ import ly.img.engine.DesignBlockType
 import ly.img.engine.DesignUnit
 import ly.img.engine.Engine
 import ly.img.engine.FillType
-import ly.img.engine.SceneLayout
+import ly.img.engine.SceneAutoLayoutDirection
 import ly.img.engine.ShapeType
 import ly.img.engine.ZoomAutoFitAxis
 
 suspend fun modifyingScenes(engine: Engine) = withContext(engine.dispatcher) {
     // highlight-android-create-scene
-    val scene = engine.scene.create(sceneLayout = SceneLayout.VERTICAL_STACK)
+    val scene = engine.scene.create()
+    engine.scene.setAutoLayout(scene, direction = SceneAutoLayoutDirection.VERTICAL)
     // highlight-android-create-scene
 
     // highlight-android-create-page
@@ -40,9 +41,9 @@ suspend fun modifyingScenes(engine: Engine) = withContext(engine.dispatcher) {
     // highlight-android-design-unit
 
     // highlight-android-scene-layout
-    engine.scene.setLayout(SceneLayout.HORIZONTAL_STACK)
+    engine.scene.setAutoLayout(scene, direction = SceneAutoLayoutDirection.HORIZONTAL)
 
-    val layout = engine.scene.getLayout()
+    val layout = engine.scene.getAutoLayout(scene)
     println("Layout: $layout")
     // highlight-android-scene-layout
 

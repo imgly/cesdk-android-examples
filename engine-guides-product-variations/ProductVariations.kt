@@ -152,7 +152,7 @@ private suspend fun createProductVariations(
 
         // highlight-android-product-variations-replace-image
         engine.block.findByName("ProductImage").firstOrNull()?.let { block ->
-            val fill = engine.block.getFill(block)
+            val fill = engine.block.getFill(block) ?: return@let
             engine.block.setString(
                 block = fill,
                 property = "fill/image/imageFileURI",

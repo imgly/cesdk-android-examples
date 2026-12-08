@@ -166,7 +166,7 @@ fun styleRectangleAnnotationAppearance(
 ) {
     engine.block.setOpacity(block = rectangle, value = 0.5F)
 
-    val shape = engine.block.getShape(rectangle)
+    val shape = checkNotNull(engine.block.getShape(rectangle))
     engine.block.setFloat(shape, property = "shape/rect/cornerRadiusTL", value = 10F)
     engine.block.setFloat(shape, property = "shape/rect/cornerRadiusTR", value = 10F)
     engine.block.setFloat(shape, property = "shape/rect/cornerRadiusBL", value = 10F)

@@ -40,7 +40,7 @@ suspend fun editShapes(engine: Engine): EditShapesResult {
     val text = engine.block.create(DesignBlockType.Text)
     val supportsTextShape = engine.block.supportsShape(block = text)
 
-    val currentShape = engine.block.getShape(block = graphic)
+    val currentShape = checkNotNull(engine.block.getShape(block = graphic))
     val initialShapeType = engine.block.getType(block = currentShape)
     // highlight-android-access-shapes
     check(supportsGraphicShape)
@@ -62,7 +62,7 @@ suspend fun editShapes(engine: Engine): EditShapesResult {
     engine.block.setShape(block = graphic, shape = starShape)
     engine.block.destroy(block = currentShape)
 
-    val replacementShapeType = engine.block.getType(block = engine.block.getShape(block = graphic))
+    val replacementShapeType = engine.block.getType(block = checkNotNull(engine.block.getShape(block = graphic)))
     // highlight-android-replace-shape
     check(replacementShapeType == ShapeType.Star.key)
 
@@ -78,7 +78,7 @@ suspend fun editShapes(engine: Engine): EditShapesResult {
     check(abs(starInnerDiameter - 0.45F) < 0.001F)
 
     // highlight-android-fill-color
-    val fill = engine.block.getFill(block = graphic)
+    val fill = checkNotNull(engine.block.getFill(block = graphic))
     val fillColor = Color.fromRGBA(r = 0.1F, g = 0.46F, b = 0.85F, a = 1F)
     engine.block.setColor(block = fill, property = "fill/color/value", value = fillColor)
     // highlight-android-fill-color

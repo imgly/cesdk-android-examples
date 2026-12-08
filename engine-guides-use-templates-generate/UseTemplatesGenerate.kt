@@ -75,7 +75,7 @@ private suspend fun generateFromTemplate(
         .appendPath("images")
         .appendPath("sample_2.jpg")
         .build()
-    val imageFill = engine.block.getFill(imagePlaceholder)
+    val imageFill = checkNotNull(engine.block.getFill(imagePlaceholder))
     engine.block.setUri(
         block = imageFill,
         property = "fill/image/imageFileURI",

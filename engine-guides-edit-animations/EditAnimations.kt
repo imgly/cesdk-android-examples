@@ -52,13 +52,9 @@ suspend fun editAnimations(engine: Engine): EditAnimationsSummary {
     )
 
     // highlight-android-retrieve-animations
-    val inAnimation = engine.block.getInAnimation(block = block)
-    val outAnimation = engine.block.getOutAnimation(block = block)
-    val loopAnimation = engine.block.getLoopAnimation(block = block)
-
-    check(engine.block.isValid(block = inAnimation)) { "Expected an In animation." }
-    check(engine.block.isValid(block = outAnimation)) { "Expected an Out animation." }
-    check(engine.block.isValid(block = loopAnimation)) { "Expected a Loop animation." }
+    val inAnimation = checkNotNull(engine.block.getInAnimation(block = block)) { "Expected an In animation." }
+    val outAnimation = checkNotNull(engine.block.getOutAnimation(block = block)) { "Expected an Out animation." }
+    val loopAnimation = checkNotNull(engine.block.getLoopAnimation(block = block)) { "Expected a Loop animation." }
 
     val inAnimationType = engine.block.getType(block = inAnimation)
     val outAnimationType = engine.block.getType(block = outAnimation)
@@ -119,7 +115,7 @@ suspend fun editAnimations(engine: Engine): EditAnimationsSummary {
 
     // highlight-android-replace-animation
     val currentInAnimation = engine.block.getInAnimation(block = block)
-    if (engine.block.isValid(block = currentInAnimation)) {
+    if (currentInAnimation != null) {
         engine.block.destroy(block = currentInAnimation)
     }
 
@@ -133,19 +129,17 @@ suspend fun editAnimations(engine: Engine): EditAnimationsSummary {
     )
 
     val replacementType = engine.block.getType(
-        block = engine.block.getInAnimation(block = block),
+        block = checkNotNull(engine.block.getInAnimation(block = block)),
     )
     // highlight-android-replace-animation
 
     // highlight-android-remove-animation
     val currentLoopAnimation = engine.block.getLoopAnimation(block = block)
-    if (engine.block.isValid(block = currentLoopAnimation)) {
+    if (currentLoopAnimation != null) {
         engine.block.destroy(block = currentLoopAnimation)
     }
 
-    val loopAnimationRemoved = !engine.block.isValid(
-        block = engine.block.getLoopAnimation(block = block),
-    )
+    val loopAnimationRemoved = engine.block.getLoopAnimation(block = block) == null
     // highlight-android-remove-animation
 
     return EditAnimationsSummary(

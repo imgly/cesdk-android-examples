@@ -88,7 +88,7 @@ suspend fun replaceContent(engine: Engine): ReplaceContentResult {
         // highlight-android-find-all-placeholders
 
         // highlight-android-query-placeholder-state
-        val placeholderFill = engine.block.getFill(namedPlaceholder)
+        val placeholderFill = checkNotNull(engine.block.getFill(namedPlaceholder))
         val imagePlaceholderSupportsBehavior =
             engine.block.supportsPlaceholderBehavior(placeholderFill)
         val imagePlaceholderEnabled = engine.block.isPlaceholderEnabled(namedPlaceholder)
@@ -113,7 +113,7 @@ suspend fun replaceContent(engine: Engine): ReplaceContentResult {
 
         // highlight-android-replace-image
         val replacementImageUri = Uri.parse("https://img.ly/static/ubq_samples/sample_2.jpg")
-        val replacementFill = engine.block.getFill(namedPlaceholder)
+        val replacementFill = checkNotNull(engine.block.getFill(namedPlaceholder))
         engine.block.setUri(
             block = replacementFill,
             property = "fill/image/imageFileURI",
@@ -156,7 +156,7 @@ suspend fun replaceContent(engine: Engine): ReplaceContentResult {
             engine.variable.set(key = "city", value = record.getValue("city"))
 
             val imageBlock = engine.block.findByName(name = "campaign-image").first()
-            val fill = engine.block.getFill(imageBlock)
+            val fill = checkNotNull(engine.block.getFill(imageBlock))
             engine.block.setUri(
                 block = fill,
                 property = "fill/image/imageFileURI",

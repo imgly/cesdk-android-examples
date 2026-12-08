@@ -14,7 +14,7 @@ suspend fun editImageProgrammatically(engine: Engine): ProgrammaticImageEditResu
 
     // highlight-android-find-image-block
     val page = engine.block.findByType(DesignBlockType.Page).first()
-    val imageFill = engine.block.getFill(page)
+    val imageFill = checkNotNull(engine.block.getFill(page))
 
     require(engine.block.getType(imageFill) == FillType.Image.key) {
         "Expected the imported page to use an image fill."
