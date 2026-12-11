@@ -42,8 +42,8 @@ fun MemoriesApp(
 
     LaunchedEffect(viewModel) {
         viewModel.setContext(context)
-        // After process death the saved screen can restore to the editor while the ViewModel is
-        // recreated empty — don't land in the editor with no media; return to the picker instead.
+        // The saved screen can name the editor while the ViewModel has no media, so return to the
+        // picker instead of an editor with no media.
         if (currentScreen == AppScreen.VideoEditor && viewModel.selectedImages.value.isEmpty()) {
             currentScreen = AppScreen.ImageSelection
         }

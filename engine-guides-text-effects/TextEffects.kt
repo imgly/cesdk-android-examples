@@ -71,6 +71,34 @@ suspend fun textEffects(engine: Engine): TextEffectsResult {
     engine.block.setStrokePosition(block = outlineText, position = StrokePosition.CENTER)
     // highlight-android-stroke
 
+    val rangeText = engine.block.create(DesignBlockType.Text)
+    engine.block.replaceText(rangeText, text = "Bold Outline")
+    engine.block.setTextFontSize(rangeText, fontSize = 90F)
+    engine.block.setWidthMode(rangeText, mode = SizeMode.AUTO)
+    engine.block.setHeightMode(rangeText, mode = SizeMode.AUTO)
+    engine.block.setPositionX(rangeText, value = 50F)
+    engine.block.setPositionY(rangeText, value = 310F)
+    engine.block.appendChild(parent = page, child = rangeText)
+
+    // highlight-android-stroke-range
+    // Outline only "Bold", the UTF-16 range [0, 4)
+    engine.block.setTextStrokeEnabled(block = rangeText, enabled = true, from = 0, to = 4)
+    engine.block.setTextStrokeColor(
+        block = rangeText,
+        color = Color.fromRGBA(r = 0.9F, g = 0.2F, b = 0.2F, a = 1F),
+        from = 0,
+        to = 4,
+    )
+    engine.block.setTextStrokeWidth(block = rangeText, width = 4F, from = 0, to = 4)
+
+    // The getters return the distinct values in a range
+    val strokeStates = engine.block.getTextStrokeEnabled(block = rangeText)
+    val strokeColors = engine.block.getTextStrokeColors(block = rangeText, from = 0, to = 4)
+    val strokeWidths = engine.block.getTextStrokeWidths(block = rangeText, from = 0, to = 4)
+    check(strokeStates == listOf(true, false))
+    check(strokeColors.size == 1 && strokeWidths == listOf(4F))
+    // highlight-android-stroke-range
+
     val pngData = engine.block.export(block = page, mimeType = MimeType.PNG)
     check(pngData.hasRemaining()) { "Text effects PNG export is empty" }
     val pngBytes = ByteArray(pngData.remaining())

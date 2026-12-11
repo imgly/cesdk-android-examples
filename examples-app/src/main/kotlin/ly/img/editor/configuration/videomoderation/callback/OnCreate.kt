@@ -3,6 +3,7 @@
 
 package ly.img.editor.configuration.videomoderation.callback
 
+import android.util.Log
 import androidx.core.net.toUri
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -12,6 +13,7 @@ import ly.img.editor.core.library.data.AssetSourceType
 import ly.img.editor.core.library.data.SystemGalleryAssetSource
 import ly.img.editor.core.library.data.SystemGalleryPermission
 import ly.img.engine.Color
+import ly.img.engine.EngineException
 
 /**
  * The callback that is invoked when the editor is created.
@@ -49,6 +51,7 @@ suspend fun VideoModerationConfigurationBuilder.onCreate(
 fun VideoModerationConfigurationBuilder.onPreCreateScene() {
     showLoading = true
     val engine = editorContext.engine
+    engine.editor.setSettingBoolean(keypath = "clip/defaultTransitionOverlapEnabled", value = false)
     engine.editor.setSettingEnum(keypath = "touch/pinchAction", value = "Scale")
     engine.editor.setSettingBoolean(
         keypath = "controlGizmo/showRotateHandles",
@@ -97,18 +100,25 @@ suspend fun VideoModerationConfigurationBuilder.onLoadAssetSources() {
             "ly.img.page.presets",
             "ly.img.text",
             "ly.img.text.styles",
+            "ly.img.text.designs",
             "ly.img.text.curves",
             "ly.img.text.components",
             "ly.img.caption.presets",
             "ly.img.image",
             "ly.img.audio",
             "ly.img.video",
+            "ly.img.transitions",
         )
         sourceIds.forEach { id ->
             launch {
-                editorContext.engine.asset.addLocalSourceFromJSON(
-                    contentUri = "$baseUri/$id/content.json".toUri(),
-                )
+                // A base URI from an older release can lack a source, so the kit opens without that library.
+                try {
+                    editorContext.engine.asset.addLocalSourceFromJSON(
+                        contentUri = "$baseUri/$id/content.json".toUri(),
+                    )
+                } catch (error: EngineException) {
+                    Log.w("StarterKit", "The asset source $id did not load.", error)
+                }
             }
         }
     }

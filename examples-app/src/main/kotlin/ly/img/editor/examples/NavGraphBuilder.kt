@@ -32,6 +32,7 @@ import NewListBuilderDockSolution
 import OverlayEditorSolution
 import PageFormatEditorSolution
 import PhotoRollEditorSolution
+import PlaceControlsOnCanvasScreen
 import QuickActionsEditorSolution
 import RearrangeButtonsEditorSolution
 import RecordVoiceoverSolution
@@ -273,6 +274,12 @@ fun NavGraphBuilder.build(navController: NavHostController) {
     }
     composable(destination = Destination.GuideBuildYourOwnUI) {
         BuildYourOwnUIScreen(
+            license = Secrets.license,
+            onClose = { navController.popBackStack() },
+        )
+    }
+    composable(destination = Destination.GuidePlaceControlsOnCanvas) {
+        PlaceControlsOnCanvasScreen(
             license = Secrets.license,
             onClose = { navController.popBackStack() },
         )

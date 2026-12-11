@@ -1,6 +1,10 @@
 import android.net.Uri
 import android.util.Log
 import kotlinx.coroutines.yield
+import ly.img.engine.AssetDefinition
+import ly.img.engine.AssetEnumProperty
+import ly.img.engine.AssetFloatProperty
+import ly.img.engine.AssetPayload
 import ly.img.engine.Color
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
@@ -9,6 +13,15 @@ import ly.img.engine.ShapeType
 import ly.img.engine.TransitionType
 
 private const val TAG = "ApplyTransitions"
+
+// highlight-android-load-presets
+// The engine starts ly.img.transitions empty. Its default presets are in the asset folder, so load
+// them into the source before you list or apply them.
+suspend fun loadDefaultTransitionPresets(engine: Engine) {
+    val basePath = engine.editor.getSettingString("basePath")
+    engine.asset.addLocalSourceFromJSON(contentUri = Uri.parse("$basePath/ly.img.transitions/content.json"))
+}
+// highlight-android-load-presets
 
 // The engine lays out track children on its scheduled update pass, so derived values such as time
 // offsets only settle once that pass has run. Offscreen runs like this sample have to wait for it.
@@ -131,6 +144,91 @@ suspend fun applyTransitions(engine: Engine): TransitionSummary {
     )
     // highlight-android-remove-transition
 
+    // highlight-android-add-preset
+    // A preset names its transition type in meta "type". The values in payload.properties are
+    // written to the transition on each apply.
+    engine.asset.addAsset(
+        sourceId = "ly.img.transitions",
+        asset = AssetDefinition(
+            id = "example.push-up",
+            label = mapOf("en" to "Push Up"),
+            meta = mapOf("type" to "push"),
+            payload = AssetPayload(
+                properties = listOf(
+                    AssetEnumProperty(
+                        property = "transition/push/direction",
+                        value = "Up",
+                        defaultValue = "Up",
+                        options = listOf("Left", "Right", "Up", "Down"),
+                    ),
+                ),
+            ),
+        ),
+    )
+    // highlight-android-add-preset
+
+    // highlight-android-shader-preset
+    // A custom-shader preset carries its program as JSON in meta "shaderProgram". The preset ID is
+    // the program ID.
+    val diagonalWipe = """
+        {
+          "passes": [{
+            "name": "Image",
+            "source": "void mainImage(out vec4 color, in vec2 fragCoord) {\n  vec2 uv = fragCoord / iResolution.xy;\n  float edge = (uv.x + uv.y) * 0.5;\n  float front = iProgress * (1.0 + 2.0 * softness) - softness;\n  float amount = smoothstep(edge - softness, edge + softness, front);\n  color = mix(texture(iChannel0, uv), texture(iChannel1, uv), amount);\n}",
+            "channels": [{ "source": "transition-outgoing" }, { "source": "transition-incoming" }]
+          }],
+          "parameters": [{
+            "name": "softness",
+            "type": "float",
+            "label": { "en": "Softness" },
+            "defaultValue": 0.1,
+            "minimum": 0.01,
+            "maximum": 0.5
+          }]
+        }
+    """.trimIndent()
+    engine.asset.addAsset(
+        sourceId = "ly.img.transitions",
+        asset = AssetDefinition(
+            id = "example.diagonal-wipe",
+            label = mapOf("en" to "Diagonal Wipe"),
+            meta = mapOf("type" to "custom-shader", "shaderProgram" to diagonalWipe),
+            payload = AssetPayload(
+                properties = listOf(
+                    AssetFloatProperty(
+                        property = "transition/custom-shader/parameter/float/softness",
+                        value = 0.25F,
+                        defaultValue = 0.25F,
+                        min = 0.01F,
+                        max = 0.5F,
+                        step = 0.01F,
+                    ),
+                ),
+            ),
+        ),
+    )
+    // highlight-android-shader-preset
+
+    // highlight-android-apply-preset
+    // Applying a preset to a clip replaces its transition. The first apply of a custom-shader preset
+    // registers its program in the scene.
+    val preset = requireNotNull(
+        engine.asset.fetchAsset(sourceId = "ly.img.transitions", assetId = "example.diagonal-wipe"),
+    )
+    engine.asset.applyAssetSourceAsset(sourceId = "ly.img.transitions", asset = preset, block = clipB)
+    val presetTransition = engine.block.getTransition(clipB)
+    val presetSoftness = engine.block.getFloat(
+        block = presetTransition,
+        property = "transition/custom-shader/parameter/float/softness",
+    )
+    // highlight-android-apply-preset
+
+    // highlight-android-remove-preset
+    // Removing a preset hides it from the library. Transitions that were created from it stay on
+    // their clips.
+    engine.asset.removeAsset(sourceId = "ly.img.transitions", assetId = "example.push-up")
+    // highlight-android-remove-preset
+
     // Fit the page duration to the reflowed sequence and park the playhead inside the first
     // overlap window so the cross-fade blend is the visible frame.
     val lastClip = clips.last()
@@ -147,5 +245,7 @@ suspend fun applyTransitions(engine: Engine): TransitionSummary {
         assignedTransitionType = assignedType,
         replacedTransitionType = engine.block.getType(engine.block.getTransition(clipC)),
         detachedTransitionIsValid = detachedTransitionIsValid,
+        presetTransitionType = engine.block.getType(presetTransition),
+        presetSoftness = presetSoftness,
     )
 }

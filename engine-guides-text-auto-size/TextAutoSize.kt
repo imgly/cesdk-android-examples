@@ -140,6 +140,10 @@ suspend fun textAutoSize(engine: Engine): TextAutoSize {
     engine.block.setPositionX(clippedText, value = 430F)
     engine.block.setPositionY(clippedText, value = 350F)
 
+    // highlight-android-ellipsize-overflow
+    engine.block.setBoolean(clippedText, property = "text/ellipsizeOverflow", value = true)
+    // highlight-android-ellipsize-overflow
+
     return TextAutoSize(
         autoWidthMode = widthMode,
         autoHeightMode = heightMode,

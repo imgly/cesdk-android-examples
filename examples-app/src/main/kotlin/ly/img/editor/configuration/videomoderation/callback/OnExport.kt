@@ -1,3 +1,5 @@
+@file:OptIn(UnstableEditorApi::class)
+
 package ly.img.editor.configuration.videomoderation.callback
 
 import kotlinx.coroutines.CancellationException
@@ -6,6 +8,7 @@ import ly.img.editor.configuration.videomoderation.ModerationExportPrompt
 import ly.img.editor.configuration.videomoderation.VideoModerationConfigurationBuilder
 import ly.img.editor.configuration.videomoderation.model.ExportStatus
 import ly.img.editor.configuration.videomoderation.moderation.ModerationState
+import ly.img.editor.core.UnstableEditorApi
 import ly.img.engine.ExportVideoOptions
 import ly.img.engine.MimeType
 import ly.img.engine.VideoBitrate
@@ -39,6 +42,8 @@ suspend fun VideoModerationConfigurationBuilder.onExport(
     },
 ) {
     try {
+        // Null below the minimum video duration: the overlay then shows the limit, and no export starts.
+        videoExportDuration() ?: return
         // Gate the export on video moderation before the progress overlay opens; bail out if the
         // user declines.
         if (!moderate()) return
@@ -90,7 +95,7 @@ fun VideoModerationConfigurationBuilder.onPreExport() {
 }
 
 /**
- * The callback that exports the content of the editor into [ByteBuffer].
+ * The callback that exports the content of the editor into [ByteBuffer], at most the maximum video duration.
  */
 // highlight-starter-kit-on-export-byte-buffer
 suspend fun VideoModerationConfigurationBuilder.onExportByteBuffer(): ByteBuffer {
@@ -98,7 +103,7 @@ suspend fun VideoModerationConfigurationBuilder.onExportByteBuffer(): ByteBuffer
     return editorContext.engine.block.exportVideo(
         block = targetDesignBlock,
         timeOffset = 0.0,
-        duration = editorContext.engine.block.getDuration(targetDesignBlock),
+        duration = requireNotNull(videoExportDuration(targetDesignBlock)) { "The video is shorter than the minimum duration." },
         mimeType = MimeType.MP4,
         progressCallback = { progress ->
             val lastExportStatus = exportStatus

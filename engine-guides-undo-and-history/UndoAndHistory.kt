@@ -30,6 +30,7 @@ suspend fun undoAndHistory(
         undoLatestChange(engine)
         redoLatestChange(engine)
         applyManualUndoStep(engine, primaryBlock)
+        applyUndoTransaction(engine, primaryBlock)
         createSecondaryHistoryDemo(engine, targetPage)
     } finally {
         withContext(NonCancellable) {
@@ -123,6 +124,23 @@ private fun applyManualUndoStep(
     }
     engine.block.setPositionX(primaryBlock, 140F)
     // highlight-android-manual-step
+}
+
+private fun applyUndoTransaction(
+    engine: Engine,
+    primaryBlock: DesignBlock,
+) {
+    // highlight-android-undo-transaction
+    engine.editor.beginUndoTransaction()
+    try {
+        engine.block.setPositionX(primaryBlock, 200F)
+        engine.block.setPositionY(primaryBlock, 120F)
+        engine.block.setRotation(primaryBlock, 0.2F)
+        engine.editor.addUndoStep()
+    } finally {
+        engine.editor.endUndoTransaction()
+    }
+    // highlight-android-undo-transaction
 }
 
 private fun createSecondaryHistoryDemo(

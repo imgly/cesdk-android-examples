@@ -9,6 +9,8 @@ import ly.img.editor.configuration.postcard.PostcardConfigurationBuilder
 import ly.img.editor.core.library.data.AssetSourceType
 import ly.img.editor.core.library.data.SystemGalleryAssetSource
 import ly.img.editor.core.library.data.SystemGalleryPermission
+import ly.img.engine.EngineErrorCode
+import ly.img.engine.EngineException
 import ly.img.engine.GlobalScope
 
 /**
@@ -81,15 +83,20 @@ suspend fun PostcardConfigurationBuilder.onLoadAssetSources() {
             "ly.img.typeface",
             "ly.img.text",
             "ly.img.text.styles",
+            "ly.img.text.designs",
             "ly.img.text.curves",
             "ly.img.text.components",
             "ly.img.image",
         )
         sourceIds.forEach { id ->
             launch {
-                editorContext.engine.asset.addLocalSourceFromJSON(
-                    contentUri = "$baseUri/$id/content.json".toUri(),
-                )
+                try {
+                    editorContext.engine.asset.addLocalSourceFromJSON(
+                        contentUri = "$baseUri/$id/content.json".toUri(),
+                    )
+                } catch (error: EngineException) {
+                    if (id != "ly.img.text.designs" || error.code != EngineErrorCode.FETCH_JSON_FETCH_FAILED) throw error
+                }
             }
         }
     }

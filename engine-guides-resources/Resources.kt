@@ -2,6 +2,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import ly.img.engine.ContentFillMode
 import ly.img.engine.DesignBlock
 import ly.img.engine.DesignBlockType
@@ -129,6 +130,19 @@ suspend fun resources(engine: Engine): List<String> = withContext(engine.dispatc
         val mediaUris = engine.editor.findAllMediaURIs()
         val persistentMediaUris = mediaUris.filter { it.scheme in listOf("http", "https", "file") }
         // highlight-android-find-media-uris
+
+        // highlight-android-find-all-resource-uris
+        val oldBase = "https://staging.example.com/"
+        val newBase = "https://cdn.example.com/"
+        engine.editor.findAllResourceURIs()
+            .filter { it.toString().startsWith(oldBase) }
+            .forEach { uri ->
+                engine.editor.relocateResource(
+                    currentUri = uri,
+                    relocatedUri = Uri.parse(newBase + uri.toString().removePrefix(oldBase)),
+                )
+            }
+        // highlight-android-find-all-resource-uris
 
         // highlight-android-find-unused-blocks
         val unusedBlock = engine.block.create(DesignBlockType.Graphic)
@@ -265,3 +279,19 @@ private class DirectByteBufferOutputStream(
         buffer = expanded
     }
 }
+
+// highlight-android-await-drawn
+// Wait until the canvas draws a page with all of its content loaded,
+// for example before you read drawn state or export thumbnails.
+suspend fun awaitPageDrawn(
+    engine: Engine,
+    page: DesignBlock,
+): Boolean = withContext(engine.dispatcher) {
+    // Only a frame that the canvas draws ends the wait, so give it a limit.
+    // A timeout cancels the coroutine, and the cancel ends the wait.
+    withTimeoutOrNull(10_000) {
+        // false means the frame did not draw the page, for example because the viewport culls it.
+        engine.block.awaitDrawn(block = page)
+    } ?: false
+}
+// highlight-android-await-drawn

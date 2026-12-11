@@ -1,5 +1,8 @@
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
+import ly.img.engine.Keyframe
+import ly.img.engine.KeyframeEasing
+import ly.img.engine.KeyframeValue
 
 suspend fun createAudioAdjustSpeed(engine: Engine) {
     // highlight-android-create-video-scene
@@ -53,10 +56,10 @@ suspend fun createAudioAdjustSpeed(engine: Engine) {
     engine.block.setTimeOffset(block = maximumSpeedAudio, offset = 32.0)
     engine.block.forceLoadAVResource(block = maximumSpeedAudio)
     engine.block.setDuration(block = maximumSpeedAudio, duration = normalDuration)
-    engine.block.setPlaybackSpeed(block = maximumSpeedAudio, speed = 3.0F)
+    engine.block.setPlaybackSpeed(block = maximumSpeedAudio, speed = 10.0F)
 
     val maximumSpeedDuration = engine.block.getDuration(block = maximumSpeedAudio)
-    check(engine.block.getPlaybackSpeed(block = maximumSpeedAudio) == 3.0F)
+    check(engine.block.getPlaybackSpeed(block = maximumSpeedAudio) == 10.0F)
     check(maximumSpeedDuration < normalDuration)
     // highlight-android-set-maximum-speed
 
@@ -72,6 +75,22 @@ suspend fun createAudioAdjustSpeed(engine: Engine) {
 
     check(durationAfterSpeedChange < durationBeforeSpeedChange)
     // highlight-android-speed-and-duration
+
+    // highlight-android-speed-over-time
+    // Play an 8-second clip at normal speed, then twice as fast from 4 s on.
+    // Keyframe times are normalized over the block duration: 4 / 8 = 0.5.
+    val rampAudio = engine.block.duplicate(block = normalSpeedAudio)
+    engine.block.setTimeOffset(block = rampAudio, offset = 50.0)
+    engine.block.setDuration(block = rampAudio, duration = 8.0)
+    engine.block.setKeyframes(
+        block = rampAudio,
+        property = "playback/speed",
+        keyframes = listOf(
+            Keyframe(time = 0F, value = KeyframeValue.Float(1F), easing = KeyframeEasing.Hold),
+            Keyframe(time = 0.5F, value = KeyframeValue.Float(2F), easing = KeyframeEasing.Hold),
+        ),
+    )
+    // highlight-android-speed-over-time
 
     // highlight-android-export
     val sceneString = engine.scene.saveToString(scene = scene)

@@ -1,6 +1,7 @@
 import android.net.Uri
 import android.util.Log
 import ly.img.engine.Color
+import ly.img.engine.DesignBlock
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
 import ly.img.engine.EngineException
@@ -13,6 +14,7 @@ import ly.img.engine.ShapeType
 import ly.img.engine.SizeMode
 import ly.img.engine.Typeface
 import ly.img.engine.VariableType
+import ly.img.engine.VariableUse
 import java.nio.ByteBuffer
 
 private const val TAG = "VariableBindings"
@@ -29,9 +31,21 @@ data class VariableBindings(
     val boundWriteErrorCode: String?,
     val detachedCornerRadius: Float,
     val boundCornerRadius: Float,
+    val alphaVariableType: VariableType?,
+    val wholeColorAlphaBinding: String?,
+    val splitCardColor: Color,
+    val splitBindings: List<String>,
+    val ownOpacityColorBinding: String?,
+    val ownOpacity: Float,
+    val restoredOpacity: Float,
     val renamedBinding: String?,
     val renamedText: String,
     val renameErrorCodes: List<String>,
+    val card: DesignBlock,
+    val accentUses: List<VariableUse>,
+    val movedBinding: String?,
+    val detachedBinding: String?,
+    val detachedCardColor: Color,
     val typeMismatchErrorCode: String?,
     val bindingTypeErrorCode: String?,
     val previewPng: ByteBuffer,
@@ -161,6 +175,37 @@ suspend fun variableBindings(engine: Engine): VariableBindings {
     val boundCornerRadius = engine.block.getFloat(block = cardShape, property = "shape/rect/cornerRadiusTL") // 60
     // highlight-android-remove-binding
 
+    // highlight-android-bind-opacity
+    // The alpha of each color is a number property of its own
+    val alphaVariableType = engine.block.getBindableVariableType(
+        block = cardFill,
+        property = "fill/color/value/alpha",
+    ) // VariableType.NUMBER
+    // While accent sets the whole color, the alpha reads accent too
+    val wholeColorAlphaBinding = engine.block.getVariableBinding(block = cardFill, property = "fill/color/value/alpha") // accent
+
+    // The color follows accent, and the opacity follows cardOpacity
+    engine.variable.setNumber(key = "cardOpacity", value = 0.8F)
+    engine.block.setVariableBinding(block = cardFill, property = "fill/color/value/alpha", key = "cardOpacity")
+    val splitCardColor = engine.block.getColor(block = cardFill, property = "fill/color/value") // alpha 0.8
+    // [fill/color/value, fill/color/value/alpha]
+    val splitBindings = engine.block.findAllVariableBindings(block = cardFill)
+    Log.i(TAG, "$alphaVariableType, $wholeColorAlphaBinding, $splitCardColor, $splitBindings")
+    // highlight-android-bind-opacity
+
+    // highlight-android-own-opacity
+    // The color stays bound, and the fill keeps 0.8 as its own opacity
+    engine.block.removeVariableBinding(block = cardFill, property = "fill/color/value/alpha")
+    engine.block.setFloat(block = cardFill, property = "fill/color/value/alpha", value = 0.6F)
+    val ownOpacityColorBinding = engine.block.getVariableBinding(block = cardFill, property = "fill/color/value") // accent
+    val ownOpacity = engine.block.getFloat(block = cardFill, property = "fill/color/value/alpha") // 0.6
+
+    // With the alpha bound to accent, accent sets the whole color again
+    engine.block.setVariableBinding(block = cardFill, property = "fill/color/value/alpha", key = "accent")
+    val restoredOpacity = engine.block.getFloat(block = cardFill, property = "fill/color/value/alpha") // 1
+    Log.i(TAG, "$ownOpacityColorBinding, $ownOpacity, $restoredOpacity")
+    // highlight-android-own-opacity
+
     // highlight-android-rename
     // Bindings and {{tokens}} in text follow the new name
     engine.variable.rename(from = "accent", to = "brand/accent")
@@ -181,6 +226,28 @@ suspend fun variableBindings(engine: Engine): VariableBindings {
         }
     }
     // highlight-android-rename-errors
+
+    // highlight-android-find-uses
+    // Each binding and each {{token}} of a variable, with the blocks that show it
+    val accentUses = engine.variable.findAllUses(variable = "brand/accent")
+    for (use in accentUses) {
+        Log.i(TAG, "${use.kind} ${use.property} ${use.designBlocks}") // BINDING fill/color/value [card]
+    }
+    // highlight-android-find-uses
+
+    // highlight-android-move-uses
+    // The uses that take a color move to the new variable
+    engine.variable.setColor(key = "brand/primary", value = Color.fromRGBA(r = 0.93F, g = 0.35F, b = 0.2F, a = 1F))
+    engine.variable.moveUses(from = "brand/accent", to = "brand/primary")
+    val movedBinding = engine.block.getVariableBinding(block = cardFill, property = "fill/color/value") // brand/primary
+    // highlight-android-move-uses
+
+    // highlight-android-detach-uses
+    // The card keeps the color it shows and no longer follows the variable
+    engine.variable.detachUses(key = "brand/primary")
+    val detachedBinding = engine.block.getVariableBinding(block = cardFill, property = "fill/color/value") // null
+    val detachedCardColor = engine.block.getColor(block = cardFill, property = "fill/color/value")
+    // highlight-android-detach-uses
 
     // highlight-android-type-errors
     // A color variable has no number value
@@ -217,9 +284,21 @@ suspend fun variableBindings(engine: Engine): VariableBindings {
         boundWriteErrorCode = boundWriteErrorCode,
         detachedCornerRadius = detachedCornerRadius,
         boundCornerRadius = boundCornerRadius,
+        alphaVariableType = alphaVariableType,
+        wholeColorAlphaBinding = wholeColorAlphaBinding,
+        splitCardColor = splitCardColor,
+        splitBindings = splitBindings,
+        ownOpacityColorBinding = ownOpacityColorBinding,
+        ownOpacity = ownOpacity,
+        restoredOpacity = restoredOpacity,
         renamedBinding = renamedBinding,
         renamedText = renamedText,
         renameErrorCodes = renameErrorCodes,
+        card = card,
+        accentUses = accentUses,
+        movedBinding = movedBinding,
+        detachedBinding = detachedBinding,
+        detachedCardColor = detachedCardColor,
         typeMismatchErrorCode = typeMismatchErrorCode,
         bindingTypeErrorCode = bindingTypeErrorCode,
         previewPng = previewPng,

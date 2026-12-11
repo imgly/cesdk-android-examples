@@ -50,7 +50,6 @@ suspend fun textDesigns(engine: Engine): TextDesignsResult {
         engine.block.setHeightMode(textDesign, mode = SizeMode.ABSOLUTE)
         engine.block.setWidth(textDesign, value = 680F)
         engine.block.setHeight(textDesign, value = 180F)
-        engine.block.setClipped(block = textDesign, clipped = true)
         engine.block.setBoolean(textDesign, property = "text/clipLinesOutsideOfFrame", value = true)
         engine.block.setBoolean(textDesign, property = "text/automaticFontSizeEnabled", value = true)
         engine.block.setFloat(textDesign, property = "text/minAutomaticFontSize", value = 28F)

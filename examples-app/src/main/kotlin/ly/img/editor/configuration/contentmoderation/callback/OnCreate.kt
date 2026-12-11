@@ -7,6 +7,8 @@ import ly.img.editor.configuration.contentmoderation.ContentModerationConfigurat
 import ly.img.editor.core.library.data.AssetSourceType
 import ly.img.editor.core.library.data.SystemGalleryAssetSource
 import ly.img.editor.core.library.data.SystemGalleryPermission
+import ly.img.engine.EngineErrorCode
+import ly.img.engine.EngineException
 import ly.img.engine.SceneAutoLayoutDirection
 
 /**
@@ -84,15 +86,20 @@ suspend fun ContentModerationConfigurationBuilder.onLoadAssetSources() {
             "ly.img.page.presets",
             "ly.img.text",
             "ly.img.text.styles",
+            "ly.img.text.designs",
             "ly.img.text.curves",
             "ly.img.text.components",
             "ly.img.image",
         )
         sourceIds.forEach { id ->
             launch {
-                editorContext.engine.asset.addLocalSourceFromJSON(
-                    contentUri = "$baseUri/$id/content.json".toUri(),
-                )
+                try {
+                    editorContext.engine.asset.addLocalSourceFromJSON(
+                        contentUri = "$baseUri/$id/content.json".toUri(),
+                    )
+                } catch (error: EngineException) {
+                    if (id != "ly.img.text.designs" || error.code != EngineErrorCode.FETCH_JSON_FETCH_FAILED) throw error
+                }
             }
         }
     }

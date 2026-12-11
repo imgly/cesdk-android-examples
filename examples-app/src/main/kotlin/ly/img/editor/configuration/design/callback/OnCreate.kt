@@ -7,6 +7,8 @@ import ly.img.editor.configuration.design.DesignConfigurationBuilder
 import ly.img.editor.core.library.data.AssetSourceType
 import ly.img.editor.core.library.data.SystemGalleryAssetSource
 import ly.img.editor.core.library.data.SystemGalleryPermission
+import ly.img.engine.EngineErrorCode
+import ly.img.engine.EngineException
 import ly.img.engine.SceneAutoLayoutDirection
 
 /**
@@ -52,6 +54,8 @@ fun DesignConfigurationBuilder.onPreCreateScene() {
     )
     // Press and hold an image, then drag it onto another image to exchange the two.
     editorContext.engine.editor.setSettingBoolean(keypath = "dragToSwapFills/enabled", value = true)
+    // Show the controls of linked text blocks on the canvas.
+    editorContext.engine.editor.setSettingBoolean(keypath = "linkedText/showControls", value = true)
 }
 
 /**
@@ -83,15 +87,20 @@ suspend fun DesignConfigurationBuilder.onLoadAssetSources() {
             "ly.img.page.presets",
             "ly.img.text",
             "ly.img.text.styles",
+            "ly.img.text.designs",
             "ly.img.text.curves",
             "ly.img.text.components",
             "ly.img.image",
         )
         sourceIds.forEach { id ->
             launch {
-                editorContext.engine.asset.addLocalSourceFromJSON(
-                    contentUri = "$baseUri/$id/content.json".toUri(),
-                )
+                try {
+                    editorContext.engine.asset.addLocalSourceFromJSON(
+                        contentUri = "$baseUri/$id/content.json".toUri(),
+                    )
+                } catch (error: EngineException) {
+                    if (id != "ly.img.text.designs" || error.code != EngineErrorCode.FETCH_JSON_FETCH_FAILED) throw error
+                }
             }
         }
     }

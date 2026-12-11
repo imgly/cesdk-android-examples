@@ -9,6 +9,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import ly.img.engine.CameraPadding
 import ly.img.engine.CameraPositionClamp
+import ly.img.engine.CameraTarget
 import ly.img.engine.CameraZoomClamp
 import ly.img.engine.DesignBlock
 import ly.img.engine.DesignBlockType
@@ -74,6 +75,19 @@ suspend fun setZoomLevel(engine: Engine): SetZoomLevelSummary = coroutineScope {
     val cameraPosition = engine.scene.getCameraPosition(scene)
     engine.scene.setCameraPosition(scene, x = cameraPosition.x + 100F, y = cameraPosition.y)
     // highlight-android-camera-position
+
+    // highlight-android-set-camera-view
+    val moveResult = engine.scene.setCameraView(
+        scene = scene,
+        target = CameraTarget(centerOn = page, zoomLevel = 1.5F),
+    )
+    // highlight-android-set-camera-view
+
+    // highlight-android-get-camera-state
+    val camera = engine.scene.getCameraState(scene)
+    val pageLeftInViewport = engine.block.getGlobalBoundingBoxX(page) * camera.scale + camera.translation.x
+    val scrollableRect = engine.scene.getScrollableRect(scene)
+    // highlight-android-get-camera-state
 
     // highlight-android-visible-rect
     val visibleRect = engine.scene.getVisibleRect(scene)
@@ -158,9 +172,9 @@ fun observeZoomLevel(
     engine: Engine,
     zoomControlScope: CoroutineScope,
     onZoomChanged: (Float) -> Unit,
-): Job = engine.scene.onZoomLevelChanged()
-    .onEach {
-        onZoomChanged(engine.scene.getZoomLevel())
+): Job = engine.scene.onCameraChanged()
+    .onEach { camera ->
+        onZoomChanged(camera.zoomLevel)
     }
     .launchIn(zoomControlScope)
 // highlight-android-subscribe-zoom-changes

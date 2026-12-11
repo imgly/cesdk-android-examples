@@ -9,6 +9,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import ly.img.editor.configuration.photo.PhotoConfigurationBuilder
 import ly.img.engine.DesignBlock
+import ly.img.engine.EngineErrorCode
+import ly.img.engine.EngineException
 import ly.img.engine.SceneLayout
 
 /**
@@ -103,15 +105,20 @@ suspend fun PhotoConfigurationBuilder.onLoadAssetSources() {
             "ly.img.page.presets",
             "ly.img.text",
             "ly.img.text.styles",
+            "ly.img.text.designs",
             "ly.img.text.curves",
             "ly.img.text.components",
             "ly.img.image",
         )
         sourceIds.forEach { id ->
             launch {
-                editorContext.engine.asset.addLocalSourceFromJSON(
-                    contentUri = "$baseUri/$id/content.json".toUri(),
-                )
+                try {
+                    editorContext.engine.asset.addLocalSourceFromJSON(
+                        contentUri = "$baseUri/$id/content.json".toUri(),
+                    )
+                } catch (error: EngineException) {
+                    if (id != "ly.img.text.designs" || error.code != EngineErrorCode.FETCH_JSON_FETCH_FAILED) throw error
+                }
             }
         }
     }

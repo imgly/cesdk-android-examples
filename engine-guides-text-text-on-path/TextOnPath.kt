@@ -3,6 +3,7 @@ import ly.img.engine.DesignUnit
 import ly.img.engine.Engine
 import ly.img.engine.ExportOptions
 import ly.img.engine.MimeType
+import ly.img.engine.SizeMode
 import java.nio.ByteBuffer
 
 data class TextOnPath(
@@ -85,6 +86,33 @@ suspend fun textOnPath(engine: Engine): TextOnPath {
     check(isFlipped)
     check(pathAfterClear == null)
     check(curvedPreviewPng.hasRemaining()) { "Curved text preview export is empty." }
+
+    // highlight-android-text-artwork
+    engine.block.setWidthMode(text, mode = SizeMode.ABSOLUTE)
+    engine.block.setHeightMode(text, mode = SizeMode.ABSOLUTE)
+    engine.block.setWidth(text, value = 360F)
+    engine.block.setHeight(text, value = 80F)
+    engine.block.replaceText(text, text = "WEEKEND NOTES")
+    engine.block.setTextFontSize(text, fontSize = 28F)
+
+    val banner = """
+        {
+          "rows": [{
+            "baseline": [0.1, 0.65, 0.9, 0.65],
+            "artwork": [{
+              "bounds": [0, 0, 1, 1],
+              "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 80'><rect width='360' height='80' rx='40' fill='#bef3df'/></svg>"
+            }]
+          }]
+        }
+    """.trimIndent()
+    engine.block.setTextArtwork(text, definition = banner)
+    val currentArtwork = engine.block.getTextArtwork(text)
+    engine.block.setTextArtwork(text, definition = null)
+    // highlight-android-text-artwork
+
+    check(currentArtwork != null)
+    check(engine.block.getTextArtwork(text) == null)
 
     return TextOnPath(
         pathBeforeClear = pathBeforeClear,

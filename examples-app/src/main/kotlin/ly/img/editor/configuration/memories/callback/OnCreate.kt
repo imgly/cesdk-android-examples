@@ -13,11 +13,13 @@ import ly.img.editor.configuration.memories.scene.setupEventSubscriptions
 import ly.img.editor.configuration.memories.scene.setupTracks
 import ly.img.editor.configuration.memories.style.VideoStyles
 import ly.img.editor.configuration.memories.style.loadStyleThumbnails
+import ly.img.editor.configuration.memories.util.AnimationPair
 import ly.img.editor.configuration.memories.util.Animations
 import ly.img.editor.configuration.memories.util.CANVAS_PADDING_DP
 import ly.img.editor.core.EditorScope
 import ly.img.editor.core.component.data.Insets
 import ly.img.editor.core.event.EditorEvent
+import ly.img.engine.DesignBlock
 
 /**
  * The slideshow is edited through the dock and the timeline strip, so the canvas does not pan, zoom
@@ -42,7 +44,10 @@ fun MemoriesConfiguration.onCreateConfiguration(viewModel: MemoriesViewModel): (
     viewModel.setEditorContext(editorContext)
     lockCanvas()
 
-    val page = createSlideshowScene(engine)
+    // After Android discards the activity, the engine restores the slideshow with every edit, so only the state outside
+    // the scene is set up again.
+    val restoredPage = engine.scene.get()?.let { engine.scene.getPages().first() }
+    val page = restoredPage ?: createSlideshowScene(engine)
     onLoadAssetSources()
     // Resolve the style picker thumbnails from the custom asset source now that it is registered.
     viewModel.setStyleThumbnails(engine.loadStyleThumbnails())
@@ -52,10 +57,24 @@ fun MemoriesConfiguration.onCreateConfiguration(viewModel: MemoriesViewModel): (
     // scene exists.
     engine.editor.setSettingBoolean("features/removeForegroundTracksOnSceneLoad", false)
 
-    val tracks = setupTracks(engine, page)
-
     val animationPairs = Animations.createAnimationPairs()
     viewModel.setAnimationPairs(animationPairs)
+    if (restoredPage == null) buildSlideshow(page, viewModel, animationPairs)
+
+    viewModel.initializeEditorState()
+    showLoading = false
+
+    setupEventSubscriptions(engine, editorContext, viewModel)
+    applyCanvasPadding()
+}
+
+private suspend fun EditorScope.buildSlideshow(
+    page: DesignBlock,
+    viewModel: MemoriesViewModel,
+    animationPairs: List<AnimationPair>,
+) {
+    val engine = editorContext.engine
+    val tracks = setupTracks(engine, page)
 
     val images = viewModel.gridImages.first()
     val hasTitle = createTitleBlock(engine, page, viewModel.videoTitle.first(), tracks.textTrack)
@@ -77,10 +96,4 @@ fun MemoriesConfiguration.onCreateConfiguration(viewModel: MemoriesViewModel): (
 
     engine.block.fillParent(tracks.backgroundTrack)
     engine.block.fillParent(tracks.textTrack)
-
-    viewModel.initializeEditorState()
-    showLoading = false
-
-    setupEventSubscriptions(engine, editorContext, viewModel)
-    applyCanvasPadding()
 }

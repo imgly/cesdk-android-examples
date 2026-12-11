@@ -198,6 +198,11 @@ sealed class Destination(
         title = "Build Your Own UI",
     )
 
+    data object GuidePlaceControlsOnCanvas : Destination(
+        route = "guide-place-controls-on-canvas",
+        title = "Place Your Own Controls on the Canvas",
+    )
+
     data object GuideActions : Destination(
         route = "guide-actions",
         title = "Actions",
@@ -315,6 +320,7 @@ sealed class Destination(
             GuideDesignUnits,
             GuideScenes,
             GuideBuildYourOwnUI,
+            GuidePlaceControlsOnCanvas,
             GuideActions,
             GuideAutomationActions,
             GuideCustomizeBehaviour,

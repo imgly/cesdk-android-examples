@@ -1,8 +1,11 @@
+@file:OptIn(UnstableEditorApi::class)
+
 package ly.img.editor.configuration.memories.callback
 
 import kotlinx.coroutines.CancellationException
 import ly.img.editor.configuration.memories.MemoriesConfiguration
 import ly.img.editor.configuration.memories.model.ExportStatus
+import ly.img.editor.core.UnstableEditorApi
 import ly.img.engine.MimeType
 import java.nio.ByteBuffer
 
@@ -12,8 +15,10 @@ import java.nio.ByteBuffer
  */
 suspend fun MemoriesConfiguration.onExport() {
     try {
+        // Null below the minimum video duration: the overlay then shows the limit, and no export starts.
+        val duration = videoExportDuration() ?: return
         exportStatus = ExportStatus.Loading(progress = 0f)
-        val buffer = exportSlideshow()
+        val buffer = exportSlideshow(duration)
         val file = writeToFile(byteBuffer = buffer, mimeType = MimeType.MP4)
         exportStatus = ExportStatus.Success(file = file, mimeType = MimeType.MP4)
     } catch (cancellation: CancellationException) {
@@ -24,13 +29,13 @@ suspend fun MemoriesConfiguration.onExport() {
     }
 }
 
-private suspend fun MemoriesConfiguration.exportSlideshow(): ByteBuffer {
+private suspend fun MemoriesConfiguration.exportSlideshow(duration: Double): ByteBuffer {
     val engine = editorContext.engine
     val page = requireNotNull(engine.scene.getCurrentPage())
     return engine.block.exportVideo(
         block = page,
         timeOffset = 0.0,
-        duration = engine.block.getDuration(page),
+        duration = duration,
         mimeType = MimeType.MP4,
         progressCallback = { progress ->
             if (progress.totalFrames > 0) {

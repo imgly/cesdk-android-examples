@@ -25,6 +25,13 @@ fun textAdjustSpacing(engine: Engine): TextAdjustSpacing {
     val letterSpacing = engine.block.getFloat(text, property = "text/letterSpacing")
     // highlight-android-letter-spacing
 
+    // highlight-android-horizontal-scale
+    engine.block.setTextHorizontalScale(text, scale = 1.2F)
+    engine.block.setTextHorizontalScale(text, scale = 0.8F, from = 0, to = 8)
+    val horizontalScales = engine.block.getTextHorizontalScales(text)
+    // highlight-android-horizontal-scale
+    check(horizontalScales == listOf(0.8F, 1.2F))
+
     // highlight-android-line-height
     engine.block.setFloat(text, property = "text/lineHeight", value = 1.5F)
     val lineHeight = engine.block.getFloat(text, property = "text/lineHeight")

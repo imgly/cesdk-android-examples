@@ -55,8 +55,6 @@ suspend fun textProperties(engine: Engine) {
 
     // highlight-android-text-run-background
     engine.block.setTextBackgroundColor(text, color = yellow, from = 1, to = 4)
-    // A fully transparent color removes the background again:
-    // engine.block.setTextBackgroundColor(text, color = Color.fromRGBA(r = 0, g = 0, b = 0, a = 0), from = 1, to = 4)
 
     val allBackgroundColors = engine.block.getTextBackgroundColors(text)
     val backgroundColorsInRange = engine.block.getTextBackgroundColors(text, from = 2, to = 5)
@@ -68,6 +66,15 @@ suspend fun textProperties(engine: Engine) {
     engine.block.setFloat(text, "text/backgroundPadding/bottom", 2F)
     engine.block.setFloat(text, "text/backgroundCornerRadius", 4F)
     // highlight-android-text-run-background
+
+    // highlight-android-text-run-background-enabled
+    // The range keeps its yellow color while its background is off.
+    engine.block.setTextBackgroundColorEnabled(text, enabled = false, from = 1, to = 4)
+    val backgroundEnabledInRange = engine.block.getTextBackgroundColorEnabled(text, from = 1, to = 4) // [false]
+
+    // Turning the background on again restores the yellow color.
+    engine.block.setTextBackgroundColorEnabled(text, enabled = true, from = 1, to = 4)
+    // highlight-android-text-run-background-enabled
 
     // highlight-android-text-background
     if (engine.block.supportsBackgroundColor(text)) {

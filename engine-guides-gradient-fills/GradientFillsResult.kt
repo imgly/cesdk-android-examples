@@ -5,7 +5,7 @@ data class GradientFillsResult(
     val pageSupportsFill: Boolean,
     val graphicSupportsFill: Boolean,
     val textSupportsFill: Boolean,
-    val textRejectsGradientFill: Boolean,
+    val textFillType: String,
     val pageFillType: String,
     val linearFillType: String,
     val radialFillType: String,

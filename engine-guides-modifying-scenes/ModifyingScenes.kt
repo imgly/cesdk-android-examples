@@ -107,9 +107,9 @@ suspend fun modifyingScenes(engine: Engine) = withContext(engine.dispatcher) {
     // highlight-android-load-scene
 
     // highlight-android-event-subscriptions
-    val zoomEvents = engine.scene.onZoomLevelChanged()
-        .onEach {
-            println("Zoom changed: ${engine.scene.getZoomLevel()}")
+    val cameraEvents = engine.scene.onCameraChanged()
+        .onEach { camera ->
+            println("Camera changed, zoom level: ${camera.zoomLevel}")
         }
         .launchIn(this)
 
@@ -123,7 +123,7 @@ suspend fun modifyingScenes(engine: Engine) = withContext(engine.dispatcher) {
         engine.scene.setZoomLevel(2F)
         engine.scene.load(scene = savedScene)
     } finally {
-        zoomEvents.cancel()
+        cameraEvents.cancel()
         activeSceneEvents.cancel()
     }
     // highlight-android-event-subscriptions
