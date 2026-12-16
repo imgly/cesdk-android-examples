@@ -1,3 +1,5 @@
+@file:OptIn(UnstableEditorApi::class)
+
 package ly.img.editor.configuration.videomoderation.callback
 
 import kotlinx.coroutines.CancellationException
@@ -6,9 +8,11 @@ import ly.img.editor.configuration.videomoderation.ModerationExportPrompt
 import ly.img.editor.configuration.videomoderation.VideoModerationConfigurationBuilder
 import ly.img.editor.configuration.videomoderation.model.ExportStatus
 import ly.img.editor.configuration.videomoderation.moderation.ModerationState
+import ly.img.editor.core.ExportFormat
+import ly.img.editor.core.UnstableEditorApi
 import ly.img.engine.ExportVideoOptions
-import ly.img.engine.MimeType
 import ly.img.engine.VideoBitrate
+import ly.img.engine.VideoCodec
 import java.nio.ByteBuffer
 
 /**
@@ -39,6 +43,8 @@ suspend fun VideoModerationConfigurationBuilder.onExport(
     },
 ) {
     try {
+        // Null below the minimum video duration: the overlay then shows the limit, and no export starts.
+        videoExportDuration() ?: return
         // Gate the export on video moderation before the progress overlay opens; bail out if the
         // user declines.
         if (!moderate()) return
@@ -90,16 +96,17 @@ fun VideoModerationConfigurationBuilder.onPreExport() {
 }
 
 /**
- * The callback that exports the content of the editor into [ByteBuffer].
+ * The callback that exports the content of the editor into [ByteBuffer], at most the maximum video duration.
  */
 // highlight-starter-kit-on-export-byte-buffer
 suspend fun VideoModerationConfigurationBuilder.onExportByteBuffer(): ByteBuffer {
     val targetDesignBlock = requireNotNull(editorContext.engine.scene.getCurrentPage())
+    val format = exportFormat(default = ExportFormat.MP4)
     return editorContext.engine.block.exportVideo(
         block = targetDesignBlock,
         timeOffset = 0.0,
-        duration = editorContext.engine.block.getDuration(targetDesignBlock),
-        mimeType = MimeType.MP4,
+        duration = requireNotNull(videoExportDuration(targetDesignBlock)) { "The video is shorter than the minimum duration." },
+        mimeType = format.videoMimeType,
         progressCallback = { progress ->
             val lastExportStatus = exportStatus
             val newProgress = progress.encodedFrames.toFloat() / progress.totalFrames
@@ -109,7 +116,7 @@ suspend fun VideoModerationConfigurationBuilder.onExportByteBuffer(): ByteBuffer
             }
         },
         // videoBitrate: VideoBitrate.Auto derives a bounded bitrate from the resolution/framerate.
-        options = ExportVideoOptions(videoBitrate = VideoBitrate.Auto),
+        options = ExportVideoOptions(videoBitrate = VideoBitrate.Auto, videoCodec = format.videoCodec ?: VideoCodec.AUTO),
     )
 }
 // highlight-starter-kit-on-export-byte-buffer
@@ -119,8 +126,9 @@ suspend fun VideoModerationConfigurationBuilder.onExportByteBuffer(): ByteBuffer
  */
 // highlight-starter-kit-on-post-export
 suspend fun VideoModerationConfigurationBuilder.onPostExport(byteBuffer: ByteBuffer) {
-    val file = writeToFile(byteBuffer = byteBuffer, mimeType = MimeType.MP4)
-    exportStatus = ExportStatus.Success(file = file, mimeType = MimeType.MP4)
+    val format = exportFormat(default = ExportFormat.MP4)
+    val file = writeToFile(byteBuffer = byteBuffer, format = format)
+    exportStatus = ExportStatus.Success(file = file, mimeType = format.videoMimeType)
 }
 // highlight-starter-kit-on-post-export
 

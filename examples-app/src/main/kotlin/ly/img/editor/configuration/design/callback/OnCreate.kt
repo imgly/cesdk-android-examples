@@ -52,6 +52,8 @@ fun DesignConfigurationBuilder.onPreCreateScene() {
     )
     // Press and hold an image, then drag it onto another image to exchange the two.
     editorContext.engine.editor.setSettingBoolean(keypath = "dragToSwapFills/enabled", value = true)
+    // Show the controls of linked text blocks on the canvas.
+    editorContext.engine.editor.setSettingBoolean(keypath = "linkedText/showControls", value = true)
 }
 
 /**

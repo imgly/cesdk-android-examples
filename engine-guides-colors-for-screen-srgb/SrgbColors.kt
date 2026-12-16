@@ -4,6 +4,7 @@ import ly.img.engine.ColorSpace
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
 import ly.img.engine.FillType
+import ly.img.engine.GrayColor
 import ly.img.engine.RGBAColor
 import ly.img.engine.ShapeType
 import ly.img.engine.SpotColor
@@ -99,6 +100,7 @@ suspend fun srgbColors(engine: Engine) {
 
         is CMYKColor -> error("Expected sRGB color, got CMYK: $currentStrokeColor")
         is SpotColor -> error("Expected sRGB color, got spot color: $currentStrokeColor")
+        is GrayColor -> error("Expected sRGB color, got Gray: $currentStrokeColor")
     }
     // highlight-android-identify-rgba
 

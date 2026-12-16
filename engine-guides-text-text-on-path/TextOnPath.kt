@@ -3,6 +3,12 @@ import ly.img.engine.DesignUnit
 import ly.img.engine.Engine
 import ly.img.engine.ExportOptions
 import ly.img.engine.MimeType
+import ly.img.engine.SizeMode
+import ly.img.engine.TextArtwork
+import ly.img.engine.TextArtworkPiece
+import ly.img.engine.TextArtworkRow
+import ly.img.engine.UnstableEngineApi
+import ly.img.engine.Vector2
 import java.nio.ByteBuffer
 
 data class TextOnPath(
@@ -14,6 +20,7 @@ data class TextOnPath(
     val curvedPreviewPng: ByteBuffer,
 )
 
+@OptIn(UnstableEngineApi::class)
 suspend fun textOnPath(engine: Engine): TextOnPath {
     // Demo scaffolding: a square page that frames the curved text for the
     // preview export below. Creating the scene with `DesignUnit.PIXEL` pairs
@@ -85,6 +92,36 @@ suspend fun textOnPath(engine: Engine): TextOnPath {
     check(isFlipped)
     check(pathAfterClear == null)
     check(curvedPreviewPng.hasRemaining()) { "Curved text preview export is empty." }
+
+    // highlight-android-text-artwork
+    engine.block.setWidthMode(text, mode = SizeMode.ABSOLUTE)
+    engine.block.setHeightMode(text, mode = SizeMode.ABSOLUTE)
+    engine.block.setWidth(text, value = 360F)
+    engine.block.setHeight(text, value = 80F)
+    engine.block.replaceText(text, text = "WEEKEND NOTES")
+    engine.block.setTextFontSize(text, fontSize = 28F)
+
+    val svg = """
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80">
+          <rect width="360" height="80" rx="40" fill="#bef3df"/>
+        </svg>
+    """.trimIndent()
+    val graphic = TextArtworkPiece(
+        source = TextArtworkPiece.Source.Svg(svg),
+        bounds = TextArtworkPiece.Bounds(x = 0F, y = 0F, width = 1F, height = 1F),
+    )
+    val row = TextArtworkRow(
+        baselineStart = Vector2(0.1F, 0.65F),
+        baselineEnd = Vector2(0.9F, 0.65F),
+        artwork = listOf(graphic),
+    )
+    engine.block.setTextArtwork(text, artwork = TextArtwork(rows = listOf(row)))
+    val currentArtwork = engine.block.getTextArtwork(text)
+    engine.block.setTextArtwork(text, artwork = null)
+    // highlight-android-text-artwork
+
+    check(currentArtwork != null)
+    check(engine.block.getTextArtwork(text) == null)
 
     return TextOnPath(
         pathBeforeClear = pathBeforeClear,

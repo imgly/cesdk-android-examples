@@ -2,6 +2,8 @@ import ly.img.engine.Color
 import ly.img.engine.DesignBlock
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
+import ly.img.engine.EngineErrorCode
+import ly.img.engine.EngineException
 import ly.img.engine.FillType
 import ly.img.engine.GlobalScope
 import ly.img.engine.ShapeType
@@ -41,6 +43,7 @@ suspend fun lockContent(
     engine: Engine,
     restoreGlobalScopes: Boolean = false,
 ): LockContentResult {
+    lockSpreadStructure(engine)
     val blocks = createLockContentScene(engine)
 
     // highlight-android-find-all-scopes
@@ -138,6 +141,59 @@ suspend fun lockContent(
         originalGlobalScopes.forEach { (scope, globalScope) ->
             engine.editor.setGlobalScope(key = scope, globalScope = globalScope)
         }
+    }
+}
+
+private fun lockSpreadStructure(engine: Engine) {
+    val originalRole = engine.editor.getRole()
+    val originalGlobalScopes = engine.editor.findAllScopes().associateWith { scope ->
+        engine.editor.getGlobalScope(key = scope)
+    }
+    val originalEnforcement = engine.editor.getSettingBoolean("debug/enforceScopesInAPIs")
+    val originalSelectionMode = engine.editor.getSettingEnum("doubleClickSelectionMode")
+    try {
+        engine.editor.setRole("Creator")
+        val scene = engine.scene.create()
+        val spread = engine.block.create(DesignBlockType.Page)
+        engine.block.appendChild(parent = scene, child = spread)
+        val slices = List(2) {
+            engine.block.create(DesignBlockType.PageSlice).also { slice ->
+                engine.block.setWidth(slice, value = 200F)
+                engine.block.setHeight(slice, value = 300F)
+                engine.block.appendChild(parent = spread, child = slice)
+            }
+        }
+        val extra = engine.block.create(DesignBlockType.PageSlice)
+        engine.block.setWidth(extra, value = 200F)
+        engine.block.setHeight(extra, value = 300F)
+        engine.block.setScopeEnabled(extra, key = "editor/add", enabled = true)
+
+        // highlight-android-spread-scopes
+        engine.editor.setRole("Adopter")
+        engine.block.setScopeEnabled(spread, key = "spread/pageCount", enabled = false)
+        engine.block.setScopeEnabled(spread, key = "layer/move", enabled = false)
+        val canDeleteSlice = engine.block.isAllowedByScope(slices.first(), key = "lifecycle/destroy")
+        check(!canDeleteSlice)
+        // highlight-android-spread-scopes
+
+        // highlight-android-spread-count
+        engine.editor.setSettingBoolean("debug/enforceScopesInAPIs", value = true)
+        val denied = runCatching {
+            engine.block.appendChild(parent = spread, child = extra)
+        }.exceptionOrNull()
+        check(denied is EngineException && denied.code == EngineErrorCode.BLOCK_SCOPE_PERMISSION_DENIED)
+
+        engine.block.setScopeEnabled(spread, key = "spread/pageCount", enabled = true)
+        engine.block.appendChild(parent = spread, child = extra)
+        check(engine.block.getChildren(spread) == slices + extra)
+        // highlight-android-spread-count
+    } finally {
+        engine.editor.setRole(originalRole)
+        originalGlobalScopes.forEach { (scope, state) ->
+            engine.editor.setGlobalScope(key = scope, globalScope = state)
+        }
+        engine.editor.setSettingBoolean("debug/enforceScopesInAPIs", value = originalEnforcement)
+        engine.editor.setSettingEnum("doubleClickSelectionMode", value = originalSelectionMode)
     }
 }
 

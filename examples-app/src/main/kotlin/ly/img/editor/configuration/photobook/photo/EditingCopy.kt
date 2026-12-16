@@ -33,7 +33,7 @@ suspend fun makeEditingCopy(
         val options = BitmapFactory.Options().apply { inSampleSize = sample }
         val decoded = context.contentResolver.openInputStream(photo.uri)?.use { BitmapFactory.decodeStream(it, null, options) }
             ?: return@runCatching null
-        val file = File(folder, "${photo.uri.toString().hashCode().toUInt()}.jpg")
+        val file = editingCopyFile(folder, photo)
         val upright = decoded.upright(readOrientation(context, photo.uri))
         file.outputStream().use { upright.compress(Bitmap.CompressFormat.JPEG, 90, it) }
         // Freed at once, otherwise the parallel decodes of camera photos hold about 100 MB until the next GC.
@@ -42,6 +42,12 @@ suspend fun makeEditingCopy(
         Uri.fromFile(file)
     }.getOrNull()
 }
+
+/** The file of the editing copy of [photo]. Its name comes from the photo's uri, so a restored book finds it again. */
+fun editingCopyFile(
+    folder: File,
+    photo: Photo,
+): File = File(folder, "${photo.uri.toString().hashCode().toUInt()}.jpg")
 
 /** The folder of the editing copies. It is in the cache, so the copies stay out of the device backup. */
 fun editingCopiesFolder(context: Context): File = File(context.cacheDir, "photobook-copies")

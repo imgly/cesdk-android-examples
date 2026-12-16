@@ -8,6 +8,7 @@ import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
 import ly.img.engine.ExportOptions
 import ly.img.engine.FillType
+import ly.img.engine.GrayColor
 import ly.img.engine.MimeType
 import ly.img.engine.OutputProfileMode
 import ly.img.engine.ProfileColorSpace
@@ -146,6 +147,7 @@ suspend fun colorsBasics(engine: Engine) {
                 TAG,
                 "Spot: name=${color.name}, tint=${color.tint}, ref=${color.externalReference}",
             )
+            is GrayColor -> Log.i(TAG, "Gray: gray=${color.gray}, tint=${color.tint}")
         }
     }
     // highlight-android-get-color

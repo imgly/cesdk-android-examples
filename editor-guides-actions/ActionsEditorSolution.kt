@@ -258,6 +258,7 @@ private suspend fun writeToCacheFile(
         MimeType.AUDIO_MP4 -> "m4a"
         MimeType.AUDIO_WEBM -> "webm"
         MimeType.AUDIO_MPEG -> "mp3"
+        MimeType.GIF -> "gif"
     }
     val outputFile = File.createTempFile(UUID.randomUUID().toString(), ".$extension", directory)
     val sourceBuffer = byteBuffer.asReadOnlyBuffer()

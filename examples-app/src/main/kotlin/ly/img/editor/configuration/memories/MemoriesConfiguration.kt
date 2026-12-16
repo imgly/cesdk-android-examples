@@ -10,6 +10,8 @@ import ly.img.editor.configuration.memories.component.dockConfiguration
 import ly.img.editor.configuration.memories.component.navigationBarConfiguration
 import ly.img.editor.configuration.memories.component.rememberOverlay
 import ly.img.editor.configuration.memories.model.ExportStatus
+import ly.img.editor.core.ExportFormat
+import ly.img.editor.core.exportsChosenFormat
 
 class MemoriesConfiguration(
     private val viewModel: MemoriesViewModel,
@@ -23,7 +25,7 @@ class MemoriesConfiguration(
         bottomPanel = bottomPanelConfiguration(viewModel)
         navigationBar = navigationBarConfiguration(viewModel)
         overlay = { rememberOverlay(viewModel) }
-        onExport = { onExport() }
+        onExport = exportsChosenFormat(ExportFormat.Kind.VIDEO) { onExport() }
         // If onCreate (or any editor step) fails, never leave the loading overlay stuck: dismiss it
         // and surface the failure through the standard error dialog (BasicConfigurationBuilder.Overlay).
         onError = {
