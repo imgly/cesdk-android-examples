@@ -16,10 +16,12 @@ import ly.img.editor.configuration.video.component.rememberNavigationBar
 import ly.img.editor.configuration.video.component.rememberOverlay
 import ly.img.editor.configuration.video.model.ExportStatus
 import ly.img.editor.core.EditorScope
+import ly.img.editor.core.ExportFormat
 import ly.img.editor.core.ScopedProperty
 import ly.img.editor.core.component.EditorComponent
 import ly.img.editor.core.configuration.EditorLayout
 import ly.img.editor.core.event.EditorEvent
+import ly.img.editor.core.exportsChosenFormat
 import ly.img.editor.core.library.AssetLibrary
 
 /**
@@ -81,7 +83,7 @@ class VideoConfigurationBuilder : BasicConfigurationBuilder() {
      * The callback that is invoked when the export button is clicked.
      * Check parent class declaration for more details.
      */
-    override var onExport: (suspend EditorScope.() -> Unit)? = {
+    override var onExport: (suspend EditorScope.() -> Unit)? = exportsChosenFormat(ExportFormat.Kind.VIDEO) {
         onExport()
     }
 

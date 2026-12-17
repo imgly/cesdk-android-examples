@@ -5,6 +5,7 @@ import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
 import ly.img.engine.FillType
 import ly.img.engine.GradientColorStop
+import ly.img.engine.GrayColor
 import ly.img.engine.ProfileColorSpace
 import ly.img.engine.RGBAColor
 import ly.img.engine.ShapeType
@@ -18,6 +19,9 @@ data class CMYKColors(
     val convertedCmyk: CMYKColor,
     val convertedSrgb: RGBAColor,
     val gradientStops: List<GradientColorStop>,
+    val grayColor: GrayColor,
+    val convertedGray: GrayColor,
+    val grayAsSrgb: RGBAColor,
 )
 
 suspend fun cmykColors(engine: Engine): CMYKColors {
@@ -111,6 +115,20 @@ suspend fun cmykColors(engine: Engine): CMYKColors {
     )
     // highlight-android-convert
 
+    // highlight-android-gray
+    // A Gray color has a gray value from 0F (black) to 1F (white) and a tint, and no alpha.
+    val gray = Color.fromGray(gray = 0.4F, tint = 1F)
+    val grayBlock = engine.block.create(DesignBlockType.Graphic)
+    engine.block.setShape(grayBlock, shape = engine.block.createShape(ShapeType.Rect))
+    val grayFill = engine.block.createFill(FillType.Color)
+    engine.block.setFill(grayBlock, fill = grayFill)
+    engine.block.setColor(grayFill, property = "fill/color/value", value = gray)
+
+    // Convert an sRGB color to Gray, and a Gray color to sRGB.
+    val convertedGray = engine.editor.convertColorToColorSpace(color = rgbBlue, colorSpace = ColorSpace.GRAY)
+    val grayAsSrgb = engine.editor.convertColorToColorSpace(color = gray, colorSpace = ColorSpace.SRGB)
+    // highlight-android-gray
+
     // highlight-android-gradient
     val gradientBlock = engine.block.create(DesignBlockType.Graphic)
     engine.block.setShape(gradientBlock, shape = engine.block.createShape(ShapeType.Rect))
@@ -143,6 +161,10 @@ suspend fun cmykColors(engine: Engine): CMYKColors {
     engine.editor.setSoftProofColorSpace(ProfileColorSpace.RGB)
     // highlight-android-soft-proof-rgb
 
+    // highlight-android-soft-proof-gray
+    engine.editor.setSoftProofColorSpace(ProfileColorSpace.GRAY)
+    // highlight-android-soft-proof-gray
+
     engine.editor.setSoftProofColorSpace(previousProofSpace)
     engine.editor.setSoftProofEnabled(previousProofEnabled)
 
@@ -158,5 +180,8 @@ suspend fun cmykColors(engine: Engine): CMYKColors {
             gradientFill,
             property = "fill/gradient/colors",
         ),
+        grayColor = engine.block.getColor(grayFill, property = "fill/color/value") as GrayColor,
+        convertedGray = convertedGray as GrayColor,
+        grayAsSrgb = grayAsSrgb as RGBAColor,
     )
 }

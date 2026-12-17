@@ -1,7 +1,9 @@
 package ly.img.editor.configuration.memories
 
 import android.content.Context
+import android.os.Bundle
 import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
@@ -28,7 +30,14 @@ import ly.img.editor.core.state.EditorViewMode
 
 private const val TAG = "MemoriesVM"
 
-class MemoriesViewModel : ViewModel() {
+/**
+ * The state of the Memories flow. The picked media, the title and the style live in [savedState] too, so they come back
+ * when Android discards the activity in the background. The editor then restores the slideshow scene, and onCreate sets
+ * up again only the state outside the scene.
+ */
+class MemoriesViewModel(
+    private val savedState: SavedStateHandle = SavedStateHandle(),
+) : ViewModel() {
     private var appContext: Context? = null
 
     fun setContext(context: Context) {
@@ -43,8 +52,17 @@ class MemoriesViewModel : ViewModel() {
     val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
 
     // Selected images for the video
-    private val _selectedImages = MutableStateFlow<List<ImageItem>>(emptyList())
+    private val _selectedImages = MutableStateFlow(
+        savedState.get<ArrayList<Bundle>>(KEY_SELECTED_IMAGES).orEmpty().map { it.toImageItem() },
+    )
     val selectedImages: StateFlow<List<ImageItem>> = _selectedImages.asStateFlow()
+
+    private var selection: List<ImageItem>
+        get() = _selectedImages.value
+        set(value) {
+            _selectedImages.value = value
+            savedState[KEY_SELECTED_IMAGES] = ArrayList(value.map { it.toBundle() })
+        }
 
     // Ids of images the user has marked for deletion (selection mode on the picker screen)
     private val _imagesToDelete = MutableStateFlow<Set<Int>>(emptySet())
@@ -56,7 +74,7 @@ class MemoriesViewModel : ViewModel() {
     val multiSelectMode: StateFlow<Boolean> = _multiSelectMode.asStateFlow()
 
     // Image grid state (used in overlay during editing)
-    private val _gridImages = MutableStateFlow<List<ImageItem>>(emptyList())
+    private val _gridImages = MutableStateFlow(selection)
     val gridImages: StateFlow<List<ImageItem>> = _gridImages.asStateFlow()
 
     private val _showImageGrid = MutableStateFlow(false)
@@ -70,7 +88,11 @@ class MemoriesViewModel : ViewModel() {
     val overlaySortAscending: StateFlow<Boolean> = _overlaySortAscending.asStateFlow()
 
     // Last filter style applied to image blocks, re-applied after an in-place track rebuild
-    private var activeFilter: String? = null
+    private var activeFilter: String?
+        get() = savedState[KEY_ACTIVE_STYLE]
+        set(value) {
+            savedState[KEY_ACTIVE_STYLE] = value
+        }
 
     /** The currently applied style id (Default until one is chosen), so the Styles sheet preselects it. */
     val activeStyleId: String get() = activeFilter ?: VideoStyles.DEFAULT.id
@@ -91,7 +113,7 @@ class MemoriesViewModel : ViewModel() {
         _animationPairs.asStateFlow()
 
     // Video title
-    private val _videoTitle = MutableStateFlow("")
+    private val _videoTitle = MutableStateFlow(savedState.get<String>(KEY_VIDEO_TITLE).orEmpty())
     val videoTitle: StateFlow<String> = _videoTitle.asStateFlow()
 
     // Preview mode state management
@@ -148,7 +170,7 @@ class MemoriesViewModel : ViewModel() {
     }
 
     fun updateSelectedImages(images: List<ImageItem>) {
-        _selectedImages.value = images
+        selection = images
         // Also update grid images to match selected images initially
         _gridImages.value = images
         // Reflect the new order in the sort button: enabled (with direction) when the list is in
@@ -174,6 +196,7 @@ class MemoriesViewModel : ViewModel() {
 
     fun setVideoTitle(title: String) {
         _videoTitle.value = title
+        savedState[KEY_VIDEO_TITLE] = title
     }
 
     fun togglePreviewMode() {
@@ -238,7 +261,7 @@ class MemoriesViewModel : ViewModel() {
     }
 
     fun clearSelectedImages() {
-        _selectedImages.value = emptyList()
+        selection = emptyList()
         _gridImages.value = emptyList()
         _imagesToDelete.value = emptySet()
         _isSortEnabled.value = false
@@ -262,7 +285,7 @@ class MemoriesViewModel : ViewModel() {
         val toDelete = _imagesToDelete.value
         if (toDelete.isEmpty()) return
         val remaining = _selectedImages.value.filterNot { it.id in toDelete }
-        _selectedImages.value = remaining
+        selection = remaining
         _gridImages.value = remaining
         _imagesToDelete.value = emptySet()
         // Removing images can leave (or break) chronological order — keep the button in sync.
@@ -365,7 +388,7 @@ class MemoriesViewModel : ViewModel() {
                 // New blocks default to full-bleed and no effects; re-apply the active style so they
                 // match (including Default, which resets scale to full-bleed and clears the backdrop).
                 applyStyle(editorContext, activeStyleId)
-                _selectedImages.value = draft
+                selection = draft
                 _imagesToDelete.value = emptySet()
                 _multiSelectMode.value = false
                 _showImageGrid.value = false
@@ -378,7 +401,7 @@ class MemoriesViewModel : ViewModel() {
     private fun applySortToImages() {
         if (_isSortEnabled.value) {
             val sortedImages = sortByDate(_selectedImages.value, _isSortAscending.value)
-            _selectedImages.value = sortedImages
+            selection = sortedImages
             _gridImages.value = sortedImages
         }
     }
@@ -472,4 +495,24 @@ class MemoriesViewModel : ViewModel() {
                 .onFailure { Log.w(TAG, "Could not read playback state after styling", it) }
         }
     }
+
+    private companion object {
+        const val KEY_SELECTED_IMAGES = "ly.img.memories.selectedImages"
+        const val KEY_VIDEO_TITLE = "ly.img.memories.videoTitle"
+        const val KEY_ACTIVE_STYLE = "ly.img.memories.activeStyle"
+    }
 }
+
+private fun ImageItem.toBundle() = Bundle().apply {
+    putInt("id", id)
+    putString("url", url)
+    creationDate?.let { putLong("creationDate", it) }
+    putBoolean("isVideo", isVideo)
+}
+
+private fun Bundle.toImageItem() = ImageItem(
+    id = getInt("id"),
+    url = requireNotNull(getString("url")),
+    creationDate = if (containsKey("creationDate")) getLong("creationDate") else null,
+    isVideo = getBoolean("isVideo"),
+)

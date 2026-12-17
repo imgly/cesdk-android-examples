@@ -5,6 +5,7 @@ import ly.img.engine.AudioFromVideoOptions
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
 import ly.img.engine.FillType
+import ly.img.engine.SeparateAudioOptions
 import ly.img.engine.ShapeType
 import java.io.ByteArrayOutputStream
 import kotlin.math.abs
@@ -76,6 +77,13 @@ suspend fun audio(engine: Engine): String {
         engine.block.appendChild(parent = page, child = audio)
     }
     // highlight-android-extract-all-audio
+
+    // highlight-android-separate-audio
+    val separatedAudioBlocks = engine.block.separateAudio(
+        block = videoBlock,
+        options = SeparateAudioOptions(name = "Audio"),
+    )
+    // highlight-android-separate-audio
 
     // highlight-android-track-info
     val audioTrackCount = engine.block.getAudioTrackCountFromVideo(videoFill)

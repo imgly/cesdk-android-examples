@@ -5,6 +5,7 @@ import ly.img.engine.ColorSpace
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
 import ly.img.engine.FillType
+import ly.img.engine.GrayColor
 import ly.img.engine.RGBAColor
 import ly.img.engine.ShapeType
 import ly.img.engine.SpotColor
@@ -70,6 +71,7 @@ suspend fun fillsColor(engine: Engine) {
         is RGBAColor -> Log.i(TAG, "sRGB: r=${currentColor.r}, g=${currentColor.g}, b=${currentColor.b}")
         is CMYKColor -> Log.i(TAG, "CMYK: c=${currentColor.c}, m=${currentColor.m}, y=${currentColor.y}")
         is SpotColor -> Log.i(TAG, "Spot: name=${currentColor.name}, tint=${currentColor.tint}")
+        is GrayColor -> Log.i(TAG, "Gray: gray=${currentColor.gray}, tint=${currentColor.tint}")
     }
     // highlight-android-get-color
     check(currentColor == red)

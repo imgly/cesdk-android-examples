@@ -172,6 +172,15 @@ suspend fun exportToPdf(engine: Engine): List<File> {
     val a4Pdf = writePdfExport(fileName = "design-a4.pdf", buffer = a4Data)
     // highlight-android-target-size
 
+    // highlight-android-tagged
+    val taggedData = engine.block.export(
+        block = scene,
+        mimeType = MimeType.PDF,
+        options = ExportOptions(exportPdfWithTags = true),
+    )
+    val taggedPdf = writePdfExport(fileName = "design-tagged.pdf", buffer = taggedData)
+    // highlight-android-tagged
+
     // highlight-android-cover-time
     // Show each page at 2 seconds, whatever its playback time is.
     engine.block.findByType(DesignBlockType.Page).forEach { coverPage ->
@@ -191,6 +200,7 @@ suspend fun exportToPdf(engine: Engine): List<File> {
         highCompatibilityPdf,
         underlayerPdf,
         a4Pdf,
+        taggedPdf,
         coverTimePdf,
     )
 }

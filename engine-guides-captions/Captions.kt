@@ -3,6 +3,7 @@ import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import ly.img.engine.AnimationType
+import ly.img.engine.CaptionMimeType
 import ly.img.engine.Color
 import ly.img.engine.DesignBlockType
 import ly.img.engine.Engine
@@ -120,6 +121,13 @@ suspend fun editVideoCaptions(engine: Engine): ByteBuffer = withContext(Dispatch
     engine.block.setDuration(fadeInAnimation, duration = 0.3)
     engine.block.setInAnimation(caption1, animation = fadeInAnimation)
     // highlight-android-add-animation
+
+    // highlight-android-export-subtitle-file
+    // Write the captions of the track as subtitle files.
+    val srt = engine.block.exportCaptions(captionTrack, mimeType = CaptionMimeType.SRT)
+    val vtt = engine.block.exportCaptions(captionTrack, mimeType = CaptionMimeType.VTT)
+    Log.i(TAG, "SRT file:\n$srt\nWebVTT file:\n$vtt")
+    // highlight-android-export-subtitle-file
 
     // highlight-android-export-video
     // Export page as mp4 video.

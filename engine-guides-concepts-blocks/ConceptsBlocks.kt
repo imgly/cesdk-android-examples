@@ -188,9 +188,9 @@ suspend fun conceptsBlocks(engine: Engine) = withContext(engine.dispatcher) {
         // highlight-android-visibility
 
         // highlight-android-clipping
-        engine.block.setClipped(graphic, clipped = false)
-        val isClipped = engine.block.isClipped(graphic)
-        println("Graphic is clipped: $isClipped")
+        engine.block.setClipped(page, clipped = true)
+        val isClipped = engine.block.isClipped(page)
+        println("Page is clipped: $isClipped")
         // highlight-android-clipping
 
         // highlight-android-block-state
