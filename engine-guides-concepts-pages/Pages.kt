@@ -1,3 +1,4 @@
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ly.img.engine.Color
 import ly.img.engine.DesignBlockType
@@ -136,6 +137,22 @@ suspend fun pages(engine: Engine): PagesGuideSummary = withContext(engine.dispat
     // Turn the mode off to show every page again.
     engine.editor.setSettingBoolean("features/singlePageModeEnabled", false)
     // highlight-android-pages-single-page-mode
+
+    // highlight-android-pages-page-changed
+    // Collect page changes. The flow has no payload, so read the page in the collector.
+    val pageChangeJob = launch {
+        engine.scene.onCurrentPageChanged().collect {
+            // The event also arrives when the last page is removed, so read the page without failing.
+            val page = runCatching {
+                engine.scene.getCurrentPages().firstOrNull() ?: engine.scene.getCurrentPage()
+            }.getOrNull()
+            println("Current page changed: $page")
+        }
+    }
+
+    // Stop collecting when you no longer need the events.
+    pageChangeJob.cancel()
+    // highlight-android-pages-page-changed
 
     engine.block.forceLoadResources(listOf(imageBlock, textBlock))
 

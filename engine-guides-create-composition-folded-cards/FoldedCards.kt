@@ -151,6 +151,10 @@ suspend fun foldedCards(engine: Engine): FoldedCardsGuideSummary = withContext(e
     engine.block.resizeContentAware(blocks = listOf(outside, inside), width = 215.9F, height = 139.7F)
     val titleOnFront = engine.block.getOwningPageSlice(title) == front
     println("The title stays on the front: $titleOnFront")
+    // Pass the size of one panel: the height of US Letter. Each panel keeps its width, so the flap stays narrower.
+    engine.block.resizePageSlicesContentAware(blocks = listOf(leafletOutside, leafletInside), height = 215.9F)
+    val flap = engine.block.getPageSlices(leafletOutside).first()
+    println("The flap keeps its width: ${engine.block.getWidth(flap)}")
     // highlight-android-folded-cards-resize-format
 
     // highlight-android-folded-cards-export

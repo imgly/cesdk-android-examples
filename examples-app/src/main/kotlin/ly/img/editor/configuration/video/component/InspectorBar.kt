@@ -22,12 +22,14 @@ import ly.img.editor.core.component.rememberFillStroke
 import ly.img.editor.core.component.rememberFilter
 import ly.img.editor.core.component.rememberFormatText
 import ly.img.editor.core.component.rememberLayer
+import ly.img.editor.core.component.rememberNewTextVariation
 import ly.img.editor.core.component.rememberReplace
 import ly.img.editor.core.component.rememberSelectGroup
 import ly.img.editor.core.component.rememberSeparateAudio
 import ly.img.editor.core.component.rememberShape
 import ly.img.editor.core.component.rememberSplit
 import ly.img.editor.core.component.rememberTextBackground
+import ly.img.editor.core.component.rememberTextHighlight
 import ly.img.editor.core.component.rememberTextOnPath
 import ly.img.editor.core.component.rememberTextPresets
 import ly.img.editor.core.component.rememberTransition
@@ -48,8 +50,10 @@ fun VideoConfigurationBuilder.rememberInspectorBar() = InspectorBar.remember {
             add { InspectorBar.Button.rememberCaptionStyle() } // Caption
             add { InspectorBar.Button.rememberEditText() } // Text
             add { InspectorBar.Button.rememberTextPresets() } // Text
+            add { InspectorBar.Button.rememberNewTextVariation() } // Text
             add { InspectorBar.Button.rememberFormatText() } // Text
             add { InspectorBar.Button.rememberFillStroke() } // Page, Video, Image, Shape, Text
+            add { InspectorBar.Button.rememberTextHighlight() } // Text
             add { InspectorBar.Button.rememberTextBackground() } // Text
             add { InspectorBar.Button.rememberTextOnPath() } // Text
             add { InspectorBar.Button.rememberVolume() } // Video, Audio

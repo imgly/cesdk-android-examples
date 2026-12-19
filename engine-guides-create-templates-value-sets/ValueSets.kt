@@ -19,6 +19,8 @@ data class ValueSets(
     val shownName: String,
     val defaultName: String,
     val shownAccent: Color,
+    val holdsName: Boolean,
+    val holdsAccent: Boolean,
     val writtenName: String,
     val defaultAfterWrite: String,
     val cardColor: Color,
@@ -83,6 +85,9 @@ suspend fun valueSets(engine: Engine): ValueSets {
     val defaultName = engine.variable.get(key = "first_name", target = VariableTarget.Default) // Ada
     // A variable that the set has no value for shows its default.
     val shownAccent = engine.variable.getColor(key = "accent") // the purple default
+    // A set tells which variables it holds its own value for.
+    val holdsName = engine.variable.has(key = "first_name", target = VariableTarget.ValueSet(longNames)) // true
+    val holdsAccent = engine.variable.has(key = "accent", target = VariableTarget.ValueSet(longNames)) // false
     // highlight-android-activate-value-set
 
     // highlight-android-write-through
@@ -151,6 +156,8 @@ suspend fun valueSets(engine: Engine): ValueSets {
         shownName = shownName,
         defaultName = defaultName,
         shownAccent = shownAccent,
+        holdsName = holdsName,
+        holdsAccent = holdsAccent,
         writtenName = writtenName,
         defaultAfterWrite = defaultAfterWrite,
         cardColor = cardColor,

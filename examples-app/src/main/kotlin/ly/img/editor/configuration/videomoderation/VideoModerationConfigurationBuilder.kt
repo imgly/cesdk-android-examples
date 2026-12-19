@@ -22,9 +22,11 @@ import ly.img.editor.configuration.videomoderation.moderation.ModerationResult
 import ly.img.editor.configuration.videomoderation.moderation.ModerationState
 import ly.img.editor.configuration.videomoderation.moderation.checkContent
 import ly.img.editor.core.EditorScope
+import ly.img.editor.core.ExportFormat
 import ly.img.editor.core.ScopedProperty
 import ly.img.editor.core.component.EditorComponent
 import ly.img.editor.core.event.EditorEvent
+import ly.img.editor.core.exportsChosenFormat
 
 /**
  * Configuration builder class for the video moderation editor starter kit.
@@ -141,7 +143,7 @@ class VideoModerationConfigurationBuilder(
      * The callback that is invoked when the export button is clicked.
      * Check parent class declaration for more details.
      */
-    override var onExport: (suspend EditorScope.() -> Unit)? = {
+    override var onExport: (suspend EditorScope.() -> Unit)? = exportsChosenFormat(ExportFormat.Kind.VIDEO) {
         onExport()
     }
 

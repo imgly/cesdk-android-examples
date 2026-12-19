@@ -5,4 +5,6 @@ data class TransitionSummary(
     val assignedTransitionType: String?,
     val replacedTransitionType: String,
     val detachedTransitionIsValid: Boolean,
+    val presetTransitionType: String,
+    val presetSoftness: Float,
 )

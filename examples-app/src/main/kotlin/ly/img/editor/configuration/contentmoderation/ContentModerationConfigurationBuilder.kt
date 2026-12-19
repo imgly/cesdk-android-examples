@@ -19,8 +19,10 @@ import ly.img.editor.configuration.contentmoderation.moderation.ModerationResult
 import ly.img.editor.configuration.contentmoderation.moderation.ModerationState
 import ly.img.editor.configuration.contentmoderation.moderation.checkContent
 import ly.img.editor.core.EditorScope
+import ly.img.editor.core.ExportFormat
 import ly.img.editor.core.ScopedProperty
 import ly.img.editor.core.component.EditorComponent
+import ly.img.editor.core.exportsChosenFormat
 
 /**
  * Configuration builder class for the content moderation editor starter kit.
@@ -100,7 +102,7 @@ class ContentModerationConfigurationBuilder(
         onLoaded()
     }
 
-    override var onExport: (suspend EditorScope.() -> Unit)? = {
+    override var onExport: (suspend EditorScope.() -> Unit)? = exportsChosenFormat(ExportFormat.Kind.IMAGE) {
         onExport()
     }
 

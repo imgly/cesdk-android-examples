@@ -5,6 +5,8 @@ import ly.img.engine.Color
 import ly.img.engine.CustomShaderChannelDefinition
 import ly.img.engine.CustomShaderChannelSource
 import ly.img.engine.CustomShaderInputBinding
+import ly.img.engine.CustomShaderParameterDefinition
+import ly.img.engine.CustomShaderParameterOption
 import ly.img.engine.CustomShaderPassDefinition
 import ly.img.engine.CustomShaderProgramDefinition
 import ly.img.engine.DesignBlock
@@ -135,6 +137,59 @@ suspend fun customShaders(
     // highlight-android-backdrop
     CustomShaderOutputs(feedbackPng, backdropPng, movie)
 }
+
+// highlight-android-parameters
+fun attachTint(
+    engine: Engine,
+    effect: DesignBlock,
+) {
+    val source = """
+void mainImage(out vec4 color, in vec2 fragCoord) {
+  vec4 image = texture(iChannel0, fragCoord / iResolution.xy);
+  vec3 tinted = mode == 0 ? image.rgb * tint.rgb : mix(image.rgb, tint.rgb, 0.5);
+  color = vec4(mix(image.rgb, tinted, strength), image.a);
+}
+    """.trimIndent()
+    engine.block.registerCustomShaderProgram(
+        "example/tint",
+        CustomShaderProgramDefinition(
+            passes = listOf(
+                CustomShaderPassDefinition(
+                    name = "Image",
+                    source = source,
+                    channels = listOf(CustomShaderChannelDefinition(source = CustomShaderChannelSource.EFFECT_INPUT)),
+                ),
+            ),
+            parameters = listOf(
+                CustomShaderParameterDefinition.FloatParameter(
+                    name = "strength",
+                    label = mapOf("en" to "Strength", "de" to "Stärke"),
+                    defaultValue = 0.5F,
+                    minimum = 0F,
+                    maximum = 1F,
+                ),
+                CustomShaderParameterDefinition.EnumParameter(
+                    name = "mode",
+                    label = mapOf("en" to "Mode", "de" to "Modus"),
+                    options = listOf(
+                        CustomShaderParameterOption("multiply", mapOf("en" to "Multiply", "de" to "Multiplizieren")),
+                        CustomShaderParameterOption("mix", mapOf("en" to "Mix", "de" to "Mischen")),
+                    ),
+                    defaultValue = "multiply",
+                ),
+                CustomShaderParameterDefinition.ColorParameter(
+                    name = "tint",
+                    label = mapOf("en" to "Tint", "de" to "Farbton"),
+                    defaultValue = Color.fromRGBA(r = 1F, g = 0.6F, b = 0.2F),
+                ),
+            ),
+        ),
+    )
+    engine.block.setCustomShaderProgram(effect, "example/tint")
+    engine.block.setFloat(effect, "effect/custom_shader/parameter/float/strength", 0.8F)
+    engine.block.setEnum(effect, "effect/custom_shader/parameter/enum/mode", "mix")
+}
+// highlight-android-parameters
 
 private fun rectangle(
     engine: Engine,

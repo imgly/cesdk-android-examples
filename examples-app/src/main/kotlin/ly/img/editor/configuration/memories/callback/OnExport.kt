@@ -1,9 +1,14 @@
+@file:OptIn(UnstableEditorApi::class)
+
 package ly.img.editor.configuration.memories.callback
 
 import kotlinx.coroutines.CancellationException
 import ly.img.editor.configuration.memories.MemoriesConfiguration
 import ly.img.editor.configuration.memories.model.ExportStatus
-import ly.img.engine.MimeType
+import ly.img.editor.core.ExportFormat
+import ly.img.editor.core.UnstableEditorApi
+import ly.img.engine.ExportVideoOptions
+import ly.img.engine.VideoCodec
 import java.nio.ByteBuffer
 
 /**
@@ -12,10 +17,13 @@ import java.nio.ByteBuffer
  */
 suspend fun MemoriesConfiguration.onExport() {
     try {
+        // Null below the minimum video duration: the overlay then shows the limit, and no export starts.
+        val duration = videoExportDuration() ?: return
         exportStatus = ExportStatus.Loading(progress = 0f)
-        val buffer = exportSlideshow()
-        val file = writeToFile(byteBuffer = buffer, mimeType = MimeType.MP4)
-        exportStatus = ExportStatus.Success(file = file, mimeType = MimeType.MP4)
+        val format = exportFormat(default = ExportFormat.MP4)
+        val buffer = exportSlideshow(duration, format)
+        val file = writeToFile(byteBuffer = buffer, format = format)
+        exportStatus = ExportStatus.Success(file = file, mimeType = format.videoMimeType)
     } catch (cancellation: CancellationException) {
         exportStatus = null
         throw cancellation
@@ -24,14 +32,17 @@ suspend fun MemoriesConfiguration.onExport() {
     }
 }
 
-private suspend fun MemoriesConfiguration.exportSlideshow(): ByteBuffer {
+private suspend fun MemoriesConfiguration.exportSlideshow(
+    duration: Double,
+    format: ExportFormat,
+): ByteBuffer {
     val engine = editorContext.engine
     val page = requireNotNull(engine.scene.getCurrentPage())
     return engine.block.exportVideo(
         block = page,
         timeOffset = 0.0,
-        duration = engine.block.getDuration(page),
-        mimeType = MimeType.MP4,
+        duration = duration,
+        mimeType = format.videoMimeType,
         progressCallback = { progress ->
             if (progress.totalFrames > 0) {
                 val fraction = progress.encodedFrames.toFloat() / progress.totalFrames
@@ -42,5 +53,6 @@ private suspend fun MemoriesConfiguration.exportSlideshow(): ByteBuffer {
                 }
             }
         },
+        options = ExportVideoOptions(videoCodec = format.videoCodec ?: VideoCodec.AUTO),
     )
 }

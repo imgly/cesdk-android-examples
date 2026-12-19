@@ -84,21 +84,11 @@ suspend fun gradientFills(engine: Engine): GradientFillsResult {
     check(currentFillType == FillType.LinearGradient.key)
 
     // highlight-android-text-fill-compatibility
-    val textSolidColor = Color.fromRGBA(r = 0.1F, g = 0.1F, b = 0.1F, a = 1F)
-    engine.block.setFillSolidColor(textBlock, color = textSolidColor)
-    val currentTextColor = engine.block.getFillSolidColor(textBlock)
-
-    val rejectedTextGradient = engine.block.createFill(FillType.LinearGradient)
-    val textRejectsGradientFill = runCatching {
-        engine.block.setFill(textBlock, fill = rejectedTextGradient)
-    }.isFailure
-    if (textRejectsGradientFill) {
-        engine.block.destroy(rejectedTextGradient)
-    }
+    val textGradient = engine.block.createFill(FillType.LinearGradient)
+    engine.block.setFill(textBlock, fill = textGradient)
     // highlight-android-text-fill-compatibility
-    check(currentTextColor == textSolidColor)
-    check(engine.block.getType(checkNotNull(engine.block.getFill(textBlock))) == FillType.Color.key)
-    check(textRejectsGradientFill)
+    val textFillType = engine.block.getType(checkNotNull(engine.block.getFill(textBlock)))
+    check(textFillType == FillType.LinearGradient.key)
 
     // highlight-android-color-stops
     val linearColorStops = listOf(
@@ -360,7 +350,7 @@ suspend fun gradientFills(engine: Engine): GradientFillsResult {
         pageSupportsFill = pageSupportsFill,
         graphicSupportsFill = graphicSupportsFill,
         textSupportsFill = textSupportsFill,
-        textRejectsGradientFill = textRejectsGradientFill,
+        textFillType = textFillType,
         pageFillType = pageFillType,
         linearFillType = currentFillType,
         radialFillType = engine.block.getType(radialGradient),
