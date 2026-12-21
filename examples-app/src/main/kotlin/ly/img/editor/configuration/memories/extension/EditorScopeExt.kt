@@ -1,5 +1,6 @@
 package ly.img.editor.configuration.memories.extension
 
+import android.util.Log
 import androidx.core.net.toUri
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -9,8 +10,7 @@ import ly.img.editor.core.library.data.AssetSourceType
 import ly.img.editor.core.library.data.SystemGalleryAssetSource
 import ly.img.editor.core.library.data.SystemGalleryConfiguration
 import ly.img.editor.core.library.data.SystemGalleryPermission
-import ly.img.editor.core.library.data.TextAssetSource
-import ly.img.editor.core.library.data.TypefaceProvider
+import ly.img.engine.EngineException
 
 suspend fun EditorScope.onLoadAssetSources() {
     // Register the kit's own custom local asset source: the bundled style backdrop videos and
@@ -40,11 +40,17 @@ suspend fun EditorScope.onLoadAssetSources() {
             "ly.img.image",
             "ly.img.audio",
             "ly.img.video",
+            "ly.img.transitions",
         ).forEach { id ->
             launch {
-                editorContext.engine.asset.addLocalSourceFromJSON(
-                    contentUri = "$baseUri/$id/content.json".toUri(),
-                )
+                // A base URI from an older release can lack a source, so the kit opens without that library.
+                try {
+                    editorContext.engine.asset.addLocalSourceFromJSON(
+                        contentUri = "$baseUri/$id/content.json".toUri(),
+                    )
+                } catch (error: EngineException) {
+                    Log.w("StarterKit", "The asset source $id did not load.", error)
+                }
             }
         }
     }
@@ -99,13 +105,4 @@ suspend fun EditorScope.onLoadAssetSources() {
         )
     }
     SystemGalleryPermission.setMode(SystemGalleryConfiguration.Enabled)
-
-    // Register text asset source
-    TypefaceProvider().provideTypeface(
-        engine = editorContext.engine,
-        name = "Roboto",
-    )?.let {
-        val textAssetSource = TextAssetSource(engine = editorContext.engine, typeface = it)
-        editorContext.engine.asset.addSource(textAssetSource)
-    }
 }

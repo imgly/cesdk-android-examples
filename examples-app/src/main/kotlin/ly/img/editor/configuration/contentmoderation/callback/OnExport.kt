@@ -5,7 +5,7 @@ import kotlinx.coroutines.CompletableDeferred
 import ly.img.editor.configuration.contentmoderation.ContentModerationConfigurationBuilder
 import ly.img.editor.configuration.contentmoderation.ModerationExportPrompt
 import ly.img.editor.configuration.contentmoderation.moderation.ModerationState
-import ly.img.engine.MimeType
+import ly.img.editor.core.ExportFormat
 import java.nio.ByteBuffer
 
 /**
@@ -95,7 +95,7 @@ suspend fun ContentModerationConfigurationBuilder.onModerateBeforeExport(): Bool
 // highlight-starter-kit-on-export-byte-buffer
 suspend fun ContentModerationConfigurationBuilder.onExportByteBuffer(): ByteBuffer = export(
     block = requireNotNull(editorContext.engine.scene.get()),
-    mimeType = MimeType.PDF,
+    format = exportFormat(default = ExportFormat.PDF),
 )
 // highlight-starter-kit-on-export-byte-buffer
 
@@ -104,8 +104,9 @@ suspend fun ContentModerationConfigurationBuilder.onExportByteBuffer(): ByteBuff
  */
 // highlight-starter-kit-on-post-export
 suspend fun ContentModerationConfigurationBuilder.onPostExport(byteBuffer: ByteBuffer) {
-    val file = writeToFile(byteBuffer = byteBuffer, mimeType = MimeType.PDF)
-    shareFile(file = file, mimeType = MimeType.PDF)
+    val format = exportFormat(default = ExportFormat.PDF)
+    val file = writeToFile(byteBuffer = byteBuffer, format = format)
+    shareFile(file = file, format = format)
 }
 // highlight-starter-kit-on-post-export
 

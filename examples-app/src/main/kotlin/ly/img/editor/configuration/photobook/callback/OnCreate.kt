@@ -1,5 +1,6 @@
 package ly.img.editor.configuration.photobook.callback
 
+import android.net.Uri
 import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -13,6 +14,7 @@ import ly.img.editor.configuration.photobook.PhotobookConfiguration
 import ly.img.editor.configuration.photobook.model.Photo
 import ly.img.editor.configuration.photobook.model.PhotoPlacement
 import ly.img.editor.configuration.photobook.photo.editingCopiesFolder
+import ly.img.editor.configuration.photobook.photo.editingCopyFile
 import ly.img.editor.configuration.photobook.photo.makeEditingCopy
 import ly.img.editor.configuration.photobook.scene.BookPhotosSource
 import ly.img.editor.configuration.photobook.scene.autoFillCaptions
@@ -25,7 +27,8 @@ import ly.img.editor.core.library.data.SystemGalleryPermission
 
 /**
  * Loads the asset sources and the layouts, then loads the style scene of the book and fills it with the
- * picked photos.
+ * picked photos. After Android discards the activity, the engine restores the book with every edit, so the book
+ * keeps it and its editing copies.
  */
 suspend fun PhotobookConfiguration.onCreate() {
     val engine = editorContext.engine
@@ -34,11 +37,13 @@ suspend fun PhotobookConfiguration.onCreate() {
     // Press and hold a photo, then drag it onto another photo to swap the two.
     engine.editor.setSettingBoolean(keypath = "dragToSwapFills/enabled", value = true)
 
+    val restored = engine.scene.get() != null
     loadAssetSources()
     // The book holds the editing copies, which keep the size of their original for the low resolution check.
-    val photos = withEditingCopies(session.photos)
+    val photos = if (restored) withExistingEditingCopies(session.photos) else withEditingCopies(session.photos)
     photos.forEach { photoSizes[it.uri.toString()] = it.width to it.height }
     bookPhotos.add(photos.map { it.uri })
+    if (restored) return
 
     // highlight-starter-kit-on-create-scene
     engine.scene.loadArchive(content.styleScene(book.format, book.style))
@@ -78,6 +83,18 @@ private suspend fun PhotobookConfiguration.withEditingCopies(photos: List<Photo>
     }
 }
 
+/** Like [withEditingCopies], for a restored book: its pages show the copies that are already in the folder. */
+private suspend fun PhotobookConfiguration.withExistingEditingCopies(photos: List<Photo>): List<Photo> {
+    val folder = editingCopiesFolder(editorContext.activity)
+    return withContext(Dispatchers.IO) {
+        photos.map { photo ->
+            val copy = editingCopyFile(folder, photo).takeIf { it.exists() } ?: return@map photo
+            originals[Uri.fromFile(copy).toString()] = photo.uri.toString()
+            photo.copy(uri = Uri.fromFile(copy))
+        }
+    }
+}
+
 private suspend fun PhotobookConfiguration.loadAssetSources() {
     val engine = editorContext.engine
     // highlight-starter-kit-on-load-asset-sources
@@ -91,7 +108,9 @@ private suspend fun PhotobookConfiguration.loadAssetSources() {
             "ly.img.crop.presets",
             "ly.img.text.styles",
         ).forEach { id ->
-            launch { engine.asset.addLocalSourceFromJSON(contentUri = "$baseUri/$id/content.json".toUri()) }
+            launch {
+                engine.asset.addLocalSourceFromJSON(contentUri = "$baseUri/$id/content.json".toUri())
+            }
         }
         launch { engine.loadLayouts(content, book.format) }
     }

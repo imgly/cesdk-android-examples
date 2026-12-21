@@ -11,9 +11,11 @@ import ly.img.editor.configuration.photo.component.rememberInspectorBar
 import ly.img.editor.configuration.photo.component.rememberNavigationBar
 import ly.img.editor.configuration.photo.component.rememberOverlay
 import ly.img.editor.core.EditorScope
+import ly.img.editor.core.ExportFormat
 import ly.img.editor.core.ScopedProperty
 import ly.img.editor.core.component.EditorComponent
 import ly.img.editor.core.event.EditorEvent
+import ly.img.editor.core.exportsChosenFormat
 
 /**
  * Configuration builder class for photo editor starter kit.
@@ -40,7 +42,7 @@ class PhotoConfigurationBuilder : BasicConfigurationBuilder() {
      * The callback that is invoked when the export button is clicked.
      * Check parent class declaration for more details.
      */
-    override var onExport: (suspend EditorScope.() -> Unit)? = {
+    override var onExport: (suspend EditorScope.() -> Unit)? = exportsChosenFormat(ExportFormat.Kind.IMAGE) {
         onExport()
     }
 

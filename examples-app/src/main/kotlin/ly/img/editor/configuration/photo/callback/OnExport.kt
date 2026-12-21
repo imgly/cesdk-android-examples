@@ -2,7 +2,7 @@ package ly.img.editor.configuration.photo.callback
 
 import kotlinx.coroutines.CancellationException
 import ly.img.editor.configuration.photo.PhotoConfigurationBuilder
-import ly.img.engine.MimeType
+import ly.img.editor.core.ExportFormat
 import java.nio.ByteBuffer
 
 /**
@@ -49,7 +49,7 @@ fun PhotoConfigurationBuilder.onPreExport() {
 // highlight-starter-kit-on-export-byte-buffer
 suspend fun PhotoConfigurationBuilder.onExportByteBuffer(): ByteBuffer = export(
     block = requireNotNull(editorContext.engine.scene.get()),
-    mimeType = MimeType.PNG,
+    format = exportFormat(default = ExportFormat.PNG),
 )
 // highlight-starter-kit-on-export-byte-buffer
 
@@ -58,8 +58,9 @@ suspend fun PhotoConfigurationBuilder.onExportByteBuffer(): ByteBuffer = export(
  */
 // highlight-starter-kit-on-post-export
 suspend fun PhotoConfigurationBuilder.onPostExport(byteBuffer: ByteBuffer) {
-    val file = writeToFile(byteBuffer = byteBuffer, mimeType = MimeType.PNG)
-    shareFile(file = file, mimeType = MimeType.PNG)
+    val format = exportFormat(default = ExportFormat.PNG)
+    val file = writeToFile(byteBuffer = byteBuffer, format = format)
+    shareFile(file = file, format = format)
 }
 // highlight-starter-kit-on-post-export
 

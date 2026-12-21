@@ -4,6 +4,7 @@ import ly.img.engine.CMYKColor
 import ly.img.engine.Color
 import ly.img.engine.ColorSpace
 import ly.img.engine.Engine
+import ly.img.engine.GrayColor
 import ly.img.engine.RGBAColor
 import ly.img.engine.SpotColor
 
@@ -73,6 +74,7 @@ suspend fun colorConversion(engine: Engine): ColorConversionResult = withContext
             is RGBAColor -> "sRGB"
             is CMYKColor -> "CMYK"
             is SpotColor -> "SpotColor"
+            is GrayColor -> "Gray"
         }
     }
     // highlight-android-identify-types
